@@ -1,0 +1,130 @@
+<!-- ============ Messages ============ -->
+@if (message) {
+  <div class="alert {{ message.kind === 'succes' ? 'alert-succes' : 'alert-erreur' }}">{{ message.texte }}</div>
+}
+
+<!-- ============ Entrée / Sortie ============ -->
+<div class="deux-colonnes">
+  <div class="card">
+    <h2>🚧 Enregistrer une entrée</h2>
+    @if (security.peutOperer) {
+      <div class="form-grid">
+        <div class="champ">
+          <label for="ent-veh">Véhicule *</label>
+          <select id="ent-veh" [(ngModel)]="formEntree.vehiculeId">
+            <option [ngValue]="0">— Choisir —</option>
+            @for (v of vehiculesDehors; track v.id) {
+              <option [ngValue]="v.id">{{ v.plaque }} — {{ v.marque }} {{ v.modele }}</option>
+            }
+          </select>
+        </div>
+        <div class="champ">
+          <label for="ent-place">Place (vide = automatique)</label>
+          <select id="ent-place" [(ngModel)]="formEntree.placeId">
+            <option [ngValue]="0">🤖 Attribution automatique</option>
+            @for (p of places; track p.id) {
+              @if (p.statut === 'LIBRE') {
+                <option [ngValue]="p.id">{{ p.numero }} ({{ p.type }})</option>
+              }
+            }
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" [disabled]="!formEntree.vehiculeId" (click)="entrer()">Entrer →</button>
+      </div>
+      <p style="font-size: 12.5px; color: #64748b; margin-bottom: 0">
+        La place passe automatiquement de LIBRE à OCCUPÉE. Sans place choisie, le système applique les règles de
+        priorité (VIP → place VIP, puis substitution).
+      </p>
+    } @else {
+      <p class="vide">Votre rôle ne permet pas d'enregistrer des entrées.</p>
+    }
+  </div>
+
+  <div class="card">
+    <h2>🏁 Enregistrer une sortie</h2>
+    @if (ouverts.length === 0) {
+      <p class="vide">Aucun véhicule dans le parking.</p>
+    } @else {
+      @for (m of ouverts; track m.id) {
+        <div class="flex-entre" style="border-bottom: 1px solid #e2e8f0; padding: 8px 0">
+          <div>
+            <strong>{{ vehiculeById[m.vehiculeId]?.plaque ?? '—' }}</strong>
+            <span style="color: #64748b">
+              · place {{ placeById[m.placeId]?.numero ?? '—' }} ·
+              {{ fmtDuree(dureeEnCours(m)) }} · entrée {{ fmtDateTime(m.entree) }}
+            </span>
+          </div>
+          @if (security.peutOperer) {
+            <button class="btn btn-mini" (click)="sortir(m.id)">Sortir</button>
+          }
+        </div>
+      }
+      <p style="font-size: 12.5px; color: #64748b; margin-bottom: 0; margin-top: 10px">
+        La sortie clôture le mouvement (OCCUPÉE → LIBRE) et génère automatiquement la facture.
+      </p>
+    }
+  </div>
+</div>
+
+<!-- ============ Historique ============ -->
+<div class="card" style="margin-top: 18px">
+  <div class="flex-entre" style="margin-bottom: 12px">
+    <h2 style="margin: 0">Historique des mouvements</h2>
+    <div class="toolbar" style="margin: 0">
+      <input
+        type="search"
+        placeholder="Plaque ou place…"
+        [(ngModel)]="search"
+        (keyup.enter)="rechercher()"
+      />
+      <button class="btn btn-secondaire" (click)="rechercher()">Rechercher</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Véhicule</th>
+          <th>Place</th>
+          <th>Entrée</th>
+          <th>Sortie</th>
+          <th>Durée</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of page.items; track m.id) {
+          <tr>
+            <td>{{ vehiculeById[m.vehiculeId]?.plaque ?? '—' }}</td>
+            <td>{{ placeById[m.placeId]?.numero ?? '—' }}</td>
+            <td>{{ fmtDateTime(m.entree) }}</td>
+            <td>{{ m.sortie ? fmtDateTime(m.sortie) : '—' }}</td>
+            <td>{{ fmtDuree(m.sortie ? dureeMinutesSafe(m.entree, m.sortie) : dureeEnCours(m)) }}</td>
+            <td>
+              @if (m.sortie) {
+                <span class="badge badge-neutre">Terminé</span>
+              } @else {
+                <span class="badge badge-info">En cours</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="vide" colspan="6">{{ chargement ? 'Chargement…' : 'Aucun mouvement' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-pagination
+    [total]="page.total"
+    [page]="page.page"
+    [size]="page.size"
+    (pageChange)="changerPage($event)"
+    (sizeChange)="changerTaille($event)"
+  />
+</div>

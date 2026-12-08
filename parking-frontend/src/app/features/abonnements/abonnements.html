@@ -1,0 +1,123 @@
+<!-- ============ Messages ============ -->
+@if (message) {
+  <div class="alert {{ message.kind === 'succes' ? 'alert-succes' : 'alert-erreur' }}">{{ message.texte }}</div>
+}
+
+<div class="grid-kpi">
+  <div class="kpi">
+    <div class="valeur">{{ abonnements.length }}</div>
+    <div class="libelle">Abonnements au total</div>
+  </div>
+  <div class="kpi">
+    <div class="valeur" style="color: #16a34a">{{ nbActifs }}</div>
+    <div class="libelle">Valides aujourd'hui</div>
+  </div>
+  <div class="kpi">
+    <div class="valeur" style="color: #d97706">{{ nbAVenir }}</div>
+    <div class="libelle">À venir</div>
+  </div>
+  <div class="kpi">
+    <div class="valeur" style="color: #dc2626">{{ nbExpires }}</div>
+    <div class="libelle">Expirés</div>
+  </div>
+</div>
+
+<!-- ============ Barre d'outils ============ -->
+<div class="toolbar">
+  <input type="search" placeholder="Client ou plaque…" [(ngModel)]="search" (input)="filtrer()" />
+  <span class="spacer"></span>
+  @if (security.peutGerer) {
+    <button class="btn" (click)="ouvrirCreation()">＋ Nouvel abonnement</button>
+  }
+</div>
+
+<!-- ============ Formulaire ============ -->
+@if (formVisible) {
+  <div class="card">
+    <h2>Nouvel abonnement</h2>
+    <div class="form-grid">
+      <div class="champ">
+        <label for="abo-user">Client *</label>
+        <select id="abo-user" [(ngModel)]="form.utilisateurId">
+          <option [ngValue]="0">— Choisir —</option>
+          @for (u of utilisateurs; track u.id) {
+            <option [ngValue]="u.id">{{ u.nom }}</option>
+          }
+        </select>
+      </div>
+      <div class="champ">
+        <label for="abo-veh">Véhicule *</label>
+        <select id="abo-veh" [(ngModel)]="form.vehiculeId">
+          <option [ngValue]="0">— Choisir —</option>
+          @for (v of vehicules; track v.id) {
+            <option [ngValue]="v.id">{{ v.plaque }} — {{ v.marque }} {{ v.modele }}</option>
+          }
+        </select>
+      </div>
+      <div class="champ">
+        <label for="abo-type">Type</label>
+        <select id="abo-type" [(ngModel)]="form.type">
+          @for (t of types; track t) {
+            <option [value]="t">{{ labelsType[t] }}</option>
+          }
+        </select>
+      </div>
+      <div class="champ">
+        <label for="abo-debut">Date de début *</label>
+        <input id="abo-debut" type="date" [(ngModel)]="form.debut" />
+      </div>
+      <div class="champ">
+        <label for="abo-fin">Date de fin *</label>
+        <input id="abo-fin" type="date" [(ngModel)]="form.fin" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" (click)="enregistrer()">Enregistrer</button>
+      <button class="btn btn-secondaire" (click)="formVisible = false">Annuler</button>
+    </div>
+  </div>
+}
+
+<!-- ============ Liste ============ -->
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Client</th>
+        <th>Véhicule</th>
+        <th>Type</th>
+        <th>Début</th>
+        <th>Fin</th>
+        <th>Statut (auto)</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (a of affiches; track a.id) {
+        <tr>
+          <td>
+            {{ utilisateurById[a.utilisateurId]?.nom ?? '—' }}
+            <br />
+            <small style="color: #64748b">{{ labelsTypeUser[utilisateurById[a.utilisateurId]?.type ?? 'STANDARD'] }}</small>
+          </td>
+          <td>{{ vehiculeById[a.vehiculeId]?.plaque ?? '—' }}</td>
+          <td>{{ labelsType[a.type] }}</td>
+          <td>{{ fmtDate(a.debut) }}</td>
+          <td>{{ fmtDate(a.fin) }}</td>
+          <td>
+            <span class="badge {{ badge(statutDe(a)) }}">{{ labelsStatut[statutDe(a)] }}</span>
+          </td>
+          <td>
+            @if (estValide(a) && security.peutGerer) {
+              <button class="btn btn-danger btn-mini" (click)="resilier(a)">Résilier</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td class="vide" colspan="7">{{ chargement ? 'Chargement…' : 'Aucun abonnement' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
