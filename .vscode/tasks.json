@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Front : npm start",
+      "type": "shell",
+      "command": "npm start",
+      "options": { "cwd": "${workspaceFolder}/parking-frontend" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "front", "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Backend : Spring Boot",
+      "type": "shell",
+      "command": "./mvnw spring-boot:run",
+      "windows": { "command": ".\\mvnw.cmd spring-boot:run" },
+      "options": { "cwd": "${workspaceFolder}/parking" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "back", "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Tout démarrer (front + backend)",
+      "dependsOn": ["Front : npm start", "Backend : Spring Boot"],
+      "dependsOrder": "parallel",
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ]
+}
