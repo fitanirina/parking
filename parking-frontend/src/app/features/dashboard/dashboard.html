@@ -1,0 +1,170 @@
+<!-- ============ Indicateurs ============ -->
+<div class="grid-kpi">
+  <div class="kpi">
+    <div class="valeur">{{ occupancy ? occupancy.tauxOccupation + ' %' : '…' }}</div>
+    <div class="libelle">Taux d'occupation</div>
+    <div class="barre-fond" style="margin-top: 8px">
+      <div class="barre-remplie" [style.width.%]="occupancy?.tauxOccupation ?? 0"></div>
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="valeur" style="color: #16a34a">{{ occupancy?.libres ?? '…' }}</div>
+    <div class="libelle">Places libres</div>
+  </div>
+  <div class="kpi">
+    <div class="valeur" style="color: #dc2626">{{ occupancy?.occupees ?? '…' }}</div>
+    <div class="libelle">Places occupées</div>
+  </div>
+  <div class="kpi">
+    <div class="valeur">{{ prochainesReservations.length }}</div>
+    <div class="libelle">Réservations à venir</div>
+  </div>
+  <div class="kpi">
+    <div class="valeur" style="color: #2563eb">{{ abonnementsActifs }}</div>
+    <div class="libelle">Abonnements actifs</div>
+  </div>
+  <div class="kpi">
+    <div class="valeur">{{ fmt.fmtEuro(revenue?.aujourdhui ?? 0) }}</div>
+    <div class="libelle">Revenu du jour</div>
+  </div>
+</div>
+
+<div class="trois-colonnes">
+  <!-- ============ Occupation par zone ============ -->
+  <div class="card">
+    <h2>Occupation par zone</h2>
+    @for (z of occupancy?.parZone ?? []; track z.zone) {
+      <div class="barre-ligne">
+        <strong>Zone {{ z.zone }}</strong>
+        <div class="barre-fond">
+          <div
+            class="barre-remplie"
+            [style.width.%]="z.total > 0 ? (z.occupees / z.total) * 100 : 0"
+          ></div>
+        </div>
+        <span>{{ z.occupees }} / {{ z.total }} occupées</span>
+      </div>
+    } @empty {
+      <p class="vide">Chargement…</p>
+    }
+  </div>
+
+  <!-- ============ Répartition des places ============ -->
+  <div class="card">
+    <h2>Répartition des places</h2>
+    <div class="flex-entre">
+      <div class="donut" [style.background]="donut" style="width: 140px; height: 140px; border-radius: 50%"></div>
+      <div class="donut-legende" style="flex: 1">
+        <div class="donut-zone">
+          <span class="pastille" style="background: #16a34a"></span>
+          <span class="nom">Libres</span>
+          <span class="nb">{{ occupancy?.libres ?? 0 }}</span>
+        </div>
+        <div class="donut-zone">
+          <span class="pastille" style="background: #d97706"></span>
+          <span class="nom">Réservées</span>
+          <span class="nb">{{ occupancy?.reservees ?? 0 }}</span>
+        </div>
+        <div class="donut-zone">
+          <span class="pastille" style="background: #dc2626"></span>
+          <span class="nom">Occupées</span>
+          <span class="nb">{{ occupancy?.occupees ?? 0 }}</span>
+        </div>
+        <div class="donut-zone">
+          <span class="pastille" style="background: #94a3b8"></span>
+          <span class="nom">Hors service</span>
+          <span class="nb">{{ occupancy?.horsService ?? 0 }}</span>
+        </div>
+      </div>
+    </div>
+    <p style="margin-bottom: 0; font-size: 13px; color: #64748b">
+      <a routerLink="/places">Voir le plan du parking →</a>
+    </p>
+  </div>
+
+  <!-- ============ Revenus ============ -->
+  <div class="card">
+    <h2>Revenus</h2>
+    <div class="donut-legende">
+      <div class="donut-zone">
+        <span class="nom">Revenu du jour</span>
+        <span class="nb">{{ fmt.fmtEuro(revenue?.aujourdhui ?? 0) }}</span>
+      </div>
+      <div class="donut-zone">
+        <span class="nom">Revenu total</span>
+        <span class="nb">{{ fmt.fmtEuro(revenue?.total ?? 0) }}</span>
+      </div>
+      <div class="donut-zone">
+        <span class="nom">Factures émises</span>
+        <span class="nb">{{ revenue?.nbFactures ?? 0 }}</span>
+      </div>
+      <div class="donut-zone">
+        <span class="nom">Dépassements facturés</span>
+        <span class="nb">{{ revenue?.nbDepassements ?? 0 }}</span>
+      </div>
+    </div>
+    <p style="margin-bottom: 0; font-size: 13px; color: #64748b">
+      <a routerLink="/facturation">Voir la facturation →</a>
+    </p>
+  </div>
+</div>
+
+<div class="deux-colonnes" style="margin-top: 18px">
+  <!-- ============ Derniers mouvements ============ -->
+  <div class="card">
+    <h2>Dernières entrées / sorties</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Véhicule</th>
+            <th>Place</th>
+            <th>Entrée</th>
+            <th>Sortie</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of derniersMouvements; track m.id) {
+            <tr>
+              <td>{{ vehiculeById[m.vehiculeId]?.plaque ?? '—' }}</td>
+              <td>{{ placeById[m.placeId]?.numero ?? '—' }}</td>
+              <td>{{ fmt.fmtDateTime(m.entree) }}</td>
+              <td>{{ m.sortie ? fmt.fmtDateTime(m.sortie) : '—' }}</td>
+            </tr>
+          } @empty {
+            <tr><td class="vide" colspan="4">Aucun mouvement</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ Prochaines réservations ============ -->
+  <div class="card">
+    <h2>Prochaines réservations</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Place</th>
+            <th>Arrivée prévue</th>
+            <th>Départ prévu</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of prochainesReservations; track r.id) {
+            <tr>
+              <td>{{ utilisateurById[r.utilisateurId]?.nom ?? '—' }}</td>
+              <td>{{ placeById[r.placeId]?.numero ?? '—' }}</td>
+              <td>{{ fmt.fmtDateTime(r.arriveePrevue) }}</td>
+              <td>{{ fmt.fmtDateTime(r.departPrevue) }}</td>
+            </tr>
+          } @empty {
+            <tr><td class="vide" colspan="4">Aucune réservation à venir</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

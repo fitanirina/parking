@@ -1,0 +1,46 @@
+<div class="layout">
+  <!-- ================= Barre laterale ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-marque">P</span>
+      <div>
+        <strong>Parking</strong>
+        <small>Gestion &amp; supervision</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <span class="nav-titre">Navigation</span>
+      @for (lien of nav; track lien.path) {
+        <a [routerLink]="lien.path" routerLinkActive="active">{{ lien.label }}</a>
+      }
+    </nav>
+
+    <div class="sidebar-pied">
+      Données simulées en mémoire.<br />
+      API Spring Boot prête via <code>environment.ts</code>.
+    </div>
+  </aside>
+
+  <!-- ================= Contenu ================= -->
+  <div class="content">
+    <header class="topbar">
+      <span class="date-jour">{{ dateDuJour }}</span>
+      <label class="role-switcher">
+        Rôle (démo)
+        <select [ngModel]="security.role()" (ngModelChange)="security.setRole($event)">
+          @for (r of roles; track r) {
+            <option [value]="r">{{ labelsRoles[r] }}</option>
+          }
+        </select>
+      </label>
+    </header>
+
+    <main class="page">
+      <router-outlet />
+    </main>
+  </div>
+
+  <!-- ================= Notifications ================= -->
+  <app-toasts />
+</div>

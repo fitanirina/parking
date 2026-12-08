@@ -1,0 +1,69 @@
+<!-- ============ Barre d'outils ============ -->
+<div class="toolbar">
+  <input type="search" placeholder="Plaque, marque, modèle…" [(ngModel)]="search" (input)="filtrer()" />
+  <span class="spacer"></span>
+  @if (security.peutGerer) {
+    <button class="btn" (click)="ouvrirCreation()">+ Nouveau véhicule</button>
+  }
+</div>
+
+<!-- ============ Formulaire ============ -->
+<app-modal
+  [open]="formVisible"
+  [titre]="editionId ? 'Modifier le véhicule' : 'Nouveau véhicule'"
+  (close)="formVisible = false"
+>
+  <div class="form-grid">
+    <div class="champ">
+      <label for="veh-plaque">Plaque *</label>
+      <input id="veh-plaque" [(ngModel)]="form.plaque" placeholder="ex. ABC 123" />
+    </div>
+    <div class="champ">
+      <label for="veh-marque">Marque</label>
+      <input id="veh-marque" [(ngModel)]="form.marque" placeholder="ex. Toyota" />
+    </div>
+    <div class="champ">
+      <label for="veh-modele">Modèle</label>
+      <input id="veh-modele" [(ngModel)]="form.modele" placeholder="ex. Yaris" />
+    </div>
+    <div class="champ">
+      <label for="veh-type">Type</label>
+      <select id="veh-type" [(ngModel)]="form.type">
+        @for (t of types; track t) {
+          <option [value]="t">{{ labelsType[t] }}</option>
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label for="veh-prop">Propriétaire *</label>
+      <select id="veh-prop" [(ngModel)]="form.proprietaireId">
+        <option [ngValue]="0">— Choisir —</option>
+        @for (u of utilisateurs; track u.id) {
+          <option [ngValue]="u.id">{{ u.nom }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn" (click)="enregistrer()">Enregistrer</button>
+    <button class="btn btn-secondaire" (click)="formVisible = false">Annuler</button>
+  </div>
+</app-modal>
+
+<!-- ============ Liste ============ -->
+<app-data-table
+  [columns]="colonnes"
+  [rows]="affiches"
+  [messageVide]="chargement ? 'Chargement…' : 'Aucun véhicule'"
+>
+  <ng-template #actions let-v>
+    @if (security.peutGerer) {
+      <button class="btn btn-secondaire btn-mini" (click)="ouvrirEdition(v)">Modifier</button>
+    }
+    @if (security.peutConfigurer) {
+      <button class="btn btn-danger btn-mini" (click)="supprimer(v)" style="margin-left: 6px">
+        Supprimer
+      </button>
+    }
+  </ng-template>
+</app-data-table>

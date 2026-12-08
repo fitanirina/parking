@@ -1,0 +1,134 @@
+<!-- ============ Barre d'outils ============ -->
+<div class="toolbar">
+  <input
+    type="search"
+    placeholder="Rechercher un numéro (A-01…)"
+    [(ngModel)]="filtres.search"
+    (change)="charger()"
+  />
+  <select [(ngModel)]="filtres.zone" (change)="charger()">
+    <option value="">Toutes les zones</option>
+    @for (z of zones; track z) {
+      <option [value]="z">Zone {{ z }}</option>
+    }
+  </select>
+  <select [(ngModel)]="filtres.type" (change)="charger()">
+    <option value="">Tous les types</option>
+    @for (t of types; track t) {
+      <option [value]="t">{{ labelsType[t] }}</option>
+    }
+  </select>
+  <select [(ngModel)]="filtres.statut" (change)="charger()">
+    <option value="">Tous les statuts</option>
+    @for (s of statuts; track s) {
+      <option [value]="s">{{ labelsStatut[s] }}</option>
+    }
+  </select>
+  <span class="spacer"></span>
+  @if (security.peutGerer) {
+    <button class="btn" (click)="ouvrirCreation()">+ Nouvelle place</button>
+  }
+</div>
+
+<!-- ============ Formulaire (creation / edition) ============ -->
+<app-modal
+  [open]="formVisible"
+  [titre]="editionId ? 'Modifier la place' : 'Nouvelle place'"
+  (close)="fermerForm()"
+>
+  <div class="form-grid">
+    <div class="champ">
+      <label for="numero">Numéro *</label>
+      <input id="numero" [(ngModel)]="form.numero" placeholder="ex. A-12" />
+    </div>
+    <div class="champ">
+      <label for="zone">Zone *</label>
+      <input id="zone" [(ngModel)]="form.zone" placeholder="ex. A" />
+    </div>
+    <div class="champ">
+      <label for="type">Type</label>
+      <select id="type" [(ngModel)]="form.type">
+        @for (t of types; track t) {
+          <option [value]="t">{{ labelsType[t] }}</option>
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label for="statut">Statut</label>
+      <select id="statut" [(ngModel)]="form.statut">
+        @for (s of statuts; track s) {
+          <option [value]="s">{{ labelsStatut[s] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn" (click)="enregistrer()">Enregistrer</button>
+    <button class="btn btn-secondaire" (click)="fermerForm()">Annuler</button>
+  </div>
+</app-modal>
+
+<!-- ============ Legende ============ -->
+<div class="legende" style="margin-bottom: 14px">
+  <span><span class="pastille" style="background: #ecfdf5"></span>Libre ({{ compte('LIBRE') }})</span>
+  <span><span class="pastille" style="background: #fffbeb"></span>Réservée ({{ compte('RESERVEE') }})</span>
+  <span><span class="pastille" style="background: #fef2f2"></span>Occupée ({{ compte('OCCUPEE') }})</span>
+  <span><span class="pastille" style="background: #f1f5f9"></span>Hors service ({{ compte('HORS_SERVICE') }})</span>
+</div>
+
+<!-- ============ Plan du parking ============ -->
+@if (chargement) {
+  <div class="card"><p class="vide">Chargement du plan…</p></div>
+} @else {
+  @for (g of parZone; track g.zone) {
+    <div class="zone-titre">
+      <h3>Zone {{ g.zone }}</h3>
+      <span class="ligne"></span>
+      <span class="zone-meta">{{ g.places.length }} place(s)</span>
+    </div>
+    <div class="plan">
+      @for (p of g.places; track p.id) {
+        <div
+          class="place-cell place-{{ p.statut.toLowerCase() }} {{ selection?.id === p.id ? 'selectionnee' : '' }}"
+          (click)="selectionner(p)"
+          [title]="p.numero + ' — ' + labelsStatut[p.statut]"
+        >
+          <span class="numero">{{ p.numero }}</span>
+          <span class="type">{{ labelsType[p.type] }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ============ Detail de la place selectionnee ============ -->
+  @if (selection) {
+    <div class="card" style="margin-top: 18px">
+      <div class="detail-place">
+        <div>
+          <span class="chiffre">{{ selection.numero }}</span>
+          <span class="badge {{ badge(selection.statut) }}" style="margin-left: 8px">
+            {{ labelsStatut[selection.statut] }}
+          </span>
+          <div class="infos">Zone {{ selection.zone }} · Type {{ labelsType[selection.type] }}</div>
+        </div>
+        <span style="flex: 1"></span>
+        @if (security.peutGerer) {
+          <button class="btn btn-secondaire btn-mini" (click)="ouvrirEdition(selection)">Modifier</button>
+        }
+        @if (security.peutOperer && selection.statut !== 'HORS_SERVICE') {
+          <button class="btn btn-secondaire btn-mini" (click)="changerStatut(selection, 'HORS_SERVICE')">
+            Mettre hors service
+          </button>
+        }
+        @if (security.peutOperer && selection.statut === 'HORS_SERVICE') {
+          <button class="btn btn-secondaire btn-mini" (click)="changerStatut(selection, 'LIBRE')">
+            Remettre en service
+          </button>
+        }
+        @if (security.peutConfigurer) {
+          <button class="btn btn-danger btn-mini" (click)="supprimer(selection)">Supprimer</button>
+        }
+      </div>
+    </div>
+  }
+}

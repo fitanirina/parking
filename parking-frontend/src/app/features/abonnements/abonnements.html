@@ -1,0 +1,84 @@
+<div class="grid-kpi">
+  <div class="kpi">
+    <div class="valeur">{{ abonnements.length }}</div>
+    <div class="libelle">Abonnements au total</div>
+  </div>
+  <div class="kpi">
+    <div class="valeur" style="color: #059669">{{ nbActifs }}</div>
+    <div class="libelle">Valides aujourd'hui</div>
+  </div>
+  <div class="kpi">
+    <div class="valeur" style="color: #d97706">{{ nbAVenir }}</div>
+    <div class="libelle">À venir</div>
+  </div>
+  <div class="kpi">
+    <div class="valeur" style="color: #dc2626">{{ nbExpires }}</div>
+    <div class="libelle">Expirés</div>
+  </div>
+</div>
+
+<!-- ============ Barre d'outils ============ -->
+<div class="toolbar">
+  <input type="search" placeholder="Client ou plaque…" [(ngModel)]="search" (input)="filtrer()" />
+  <span class="spacer"></span>
+  @if (security.peutGerer) {
+    <button class="btn" (click)="ouvrirCreation()">+ Nouvel abonnement</button>
+  }
+</div>
+
+<!-- ============ Formulaire ============ -->
+<app-modal [open]="formVisible" titre="Nouvel abonnement" (close)="formVisible = false">
+  <div class="form-grid">
+    <div class="champ">
+      <label for="abo-user">Client *</label>
+      <select id="abo-user" [(ngModel)]="form.utilisateurId">
+        <option [ngValue]="0">— Choisir —</option>
+        @for (u of utilisateurs; track u.id) {
+          <option [ngValue]="u.id">{{ u.nom }}</option>
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label for="abo-veh">Véhicule *</label>
+      <select id="abo-veh" [(ngModel)]="form.vehiculeId">
+        <option [ngValue]="0">— Choisir —</option>
+        @for (v of vehicules; track v.id) {
+          <option [ngValue]="v.id">{{ v.plaque }} — {{ v.marque }} {{ v.modele }}</option>
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label for="abo-type">Type</label>
+      <select id="abo-type" [(ngModel)]="form.type">
+        @for (t of types; track t) {
+          <option [value]="t">{{ labelsType[t] }}</option>
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label for="abo-debut">Date de début *</label>
+      <input id="abo-debut" type="date" [(ngModel)]="form.debut" />
+    </div>
+    <div class="champ">
+      <label for="abo-fin">Date de fin *</label>
+      <input id="abo-fin" type="date" [(ngModel)]="form.fin" />
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn" (click)="enregistrer()">Enregistrer</button>
+    <button class="btn btn-secondaire" (click)="formVisible = false">Annuler</button>
+  </div>
+</app-modal>
+
+<!-- ============ Liste ============ -->
+<app-data-table
+  [columns]="colonnes"
+  [rows]="affiches"
+  [messageVide]="chargement ? 'Chargement…' : 'Aucun abonnement'"
+>
+  <ng-template #actions let-a>
+    @if (estValide(a) && security.peutGerer) {
+      <button class="btn btn-danger btn-mini" (click)="resilier(a)">Résilier</button>
+    }
+  </ng-template>
+</app-data-table>

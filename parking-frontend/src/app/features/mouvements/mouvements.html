@@ -1,0 +1,94 @@
+<!-- ============ Entree / Sortie ============ -->
+<div class="deux-colonnes">
+  <div class="card">
+    <h2>Enregistrer une entrée</h2>
+    @if (security.peutOperer) {
+      <div class="form-grid">
+        <div class="champ">
+          <label for="ent-veh">Véhicule *</label>
+          <select id="ent-veh" [(ngModel)]="formEntree.vehiculeId">
+            <option [ngValue]="0">— Choisir —</option>
+            @for (v of vehiculesDehors; track v.id) {
+              <option [ngValue]="v.id">{{ v.plaque }} — {{ v.marque }} {{ v.modele }}</option>
+            }
+          </select>
+        </div>
+        <div class="champ">
+          <label for="ent-place">Place (vide = automatique)</label>
+          <select id="ent-place" [(ngModel)]="formEntree.placeId">
+            <option [ngValue]="0">Attribution automatique</option>
+            @for (p of places; track p.id) {
+              @if (p.statut === 'LIBRE') {
+                <option [ngValue]="p.id">{{ p.numero }} ({{ p.type }})</option>
+              }
+            }
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" [disabled]="!formEntree.vehiculeId" (click)="entrer()">Enregistrer l'entrée</button>
+      </div>
+      <p style="font-size: 12.5px; color: #70757e; margin-bottom: 0">
+        La place passe de Libre à Occupée. Sans place choisie, le système applique les règles de
+        priorité (VIP → place VIP, puis substitution).
+      </p>
+    } @else {
+      <p class="vide">Votre rôle ne permet pas d'enregistrer des entrées.</p>
+    }
+  </div>
+
+  <div class="card">
+    <h2>Enregistrer une sortie</h2>
+    @if (ouverts.length === 0) {
+      <p class="vide">Aucun véhicule dans le parking.</p>
+    } @else {
+      @for (m of ouverts; track m.id) {
+        <div class="flex-entre" style="border-bottom: 1px solid #e8eaed; padding: 9px 0">
+          <div>
+            <strong>{{ vehiculeById[m.vehiculeId]?.plaque ?? '—' }}</strong>
+            <span style="color: #70757e">
+              · place {{ placeById[m.placeId]?.numero ?? '—' }} ·
+              {{ fmtDuree(dureeEnCours(m)) }} · entrée {{ fmtDateTime(m.entree) }}
+            </span>
+          </div>
+          @if (security.peutOperer) {
+            <button class="btn btn-mini" (click)="sortir(m.id)">Enregistrer la sortie</button>
+          }
+        </div>
+      }
+      <p style="font-size: 12.5px; color: #70757e; margin-bottom: 0; margin-top: 10px">
+        La sortie clôture le mouvement (Occupée → Libre) et génère automatiquement la facture.
+      </p>
+    }
+  </div>
+</div>
+
+<!-- ============ Historique ============ -->
+<div class="card" style="margin-top: 18px">
+  <div class="flex-entre" style="margin-bottom: 12px">
+    <h2 style="margin: 0">Historique des mouvements</h2>
+    <div class="toolbar" style="margin: 0">
+      <input
+        type="search"
+        placeholder="Plaque ou place…"
+        [(ngModel)]="search"
+        (keyup.enter)="rechercher()"
+      />
+      <button class="btn btn-secondaire" (click)="rechercher()">Rechercher</button>
+    </div>
+  </div>
+
+  <app-data-table
+    [columns]="colonnes"
+    [rows]="page.items"
+    [messageVide]="chargement ? 'Chargement…' : 'Aucun mouvement'"
+  />
+
+  <app-pagination
+    [total]="page.total"
+    [page]="page.page"
+    [size]="page.size"
+    (pageChange)="changerPage($event)"
+    (sizeChange)="changerTaille($event)"
+  />
+</div>

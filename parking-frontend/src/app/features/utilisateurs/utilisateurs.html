@@ -1,0 +1,73 @@
+<!-- ============ Barre d'outils ============ -->
+<div class="toolbar">
+  <input type="search" placeholder="Nom ou email…" [(ngModel)]="search" (input)="filtrer()" />
+  <span class="spacer"></span>
+  @if (security.peutConfigurer) {
+    <button class="btn" (click)="ouvrirCreation()">+ Nouvel utilisateur</button>
+  }
+</div>
+
+<!-- ============ Roles et droits ============ -->
+<div class="alert alert-info">
+  <strong>Rôles et droits :</strong>
+  ADMIN = configuration · MANAGER = gestion métier · OPERATOR = opérations quotidiennes · USER =
+  consultation. <em>Vous êtes actuellement en rôle {{ labelsRoles[security.role()] }}.</em>
+</div>
+
+<!-- ============ Formulaire ============ -->
+<app-modal
+  [open]="formVisible"
+  [titre]="editionId ? 'Modifier l’utilisateur' : 'Nouvel utilisateur'"
+  (close)="formVisible = false"
+>
+  <div class="form-grid">
+    <div class="champ">
+      <label for="user-nom">Nom *</label>
+      <input id="user-nom" [(ngModel)]="form.nom" placeholder="ex. Alice Rakoto" />
+    </div>
+    <div class="champ">
+      <label for="user-email">Email *</label>
+      <input id="user-email" type="email" [(ngModel)]="form.email" placeholder="ex. alice@example.com" />
+    </div>
+    <div class="champ">
+      <label for="user-tel">Téléphone</label>
+      <input id="user-tel" [(ngModel)]="form.telephone" placeholder="ex. 034 12 345 67" />
+    </div>
+    <div class="champ">
+      <label for="user-role">Rôle</label>
+      <select id="user-role" [(ngModel)]="form.role">
+        @for (r of roles; track r) {
+          <option [value]="r">{{ labelsRoles[r] }}</option>
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label for="user-type">Type (tarification)</label>
+      <select id="user-type" [(ngModel)]="form.type">
+        @for (t of types; track t) {
+          <option [value]="t">{{ labelsType[t] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn" (click)="enregistrer()">Enregistrer</button>
+    <button class="btn btn-secondaire" (click)="formVisible = false">Annuler</button>
+  </div>
+</app-modal>
+
+<!-- ============ Liste ============ -->
+<app-data-table
+  [columns]="colonnes"
+  [rows]="affiches"
+  [messageVide]="chargement ? 'Chargement…' : 'Aucun utilisateur'"
+>
+  <ng-template #actions let-u>
+    @if (security.peutConfigurer) {
+      <button class="btn btn-secondaire btn-mini" (click)="ouvrirEdition(u)">Modifier</button>
+      <button class="btn btn-danger btn-mini" (click)="supprimer(u)" style="margin-left: 6px">
+        Supprimer
+      </button>
+    }
+  </ng-template>
+</app-data-table>
