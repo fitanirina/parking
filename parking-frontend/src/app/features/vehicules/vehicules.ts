@@ -1,25 +1,22 @@
 import { Component } from '@angular/core';
+import { ToastService } from '../../shared/toast';
+import { Colonne, DataTable } from '../../shared/data-table';
+import { Modal } from '../../shared/modal';
 import { FormsModule } from '@angular/forms';
 import { ApiError, ParkingApi } from '../../core/parking-api.service';
 import { LABELS_TYPE_VEHICULE } from '../../core/labels';
 import { TypeVehicule, Utilisateur, Vehicule } from '../../core/models';
 import { SecurityService } from '../../core/security.service';
 
-interface Message {
-  kind: 'succes' | 'erreur';
-  texte: string;
-}
-
 @Component({
   selector: 'app-vehicules',
-  imports: [FormsModule],
+  imports: [FormsModule, DataTable, Modal],
   templateUrl: './vehicules.html',
 })
 export class Vehicules {
   vehicules: Vehicule[] = [];
   utilisateurs: Utilisateur[] = [];
   affiches: Vehicule[] = [];
-  message: Message | null = null;
   chargement = true;
   search = '';
 
@@ -36,7 +33,24 @@ export class Vehicules {
   readonly types: TypeVehicule[] = ['VOITURE', 'MOTO', 'CAMION', 'ELECTRIQUE'];
   readonly labelsType = LABELS_TYPE_VEHICULE;
 
-  constructor(public api: ParkingApi, public security: SecurityService) {}
+  /** Colonnes du tableau (composant partage DataTable). */
+  readonly colonnes: Colonne<Vehicule>[] = [
+    { cle: 'plaque', libelle: 'Plaque', valeur: (v) => v.plaque },
+    { cle: 'marque', libelle: 'Marque', valeur: (v) => v.marque || '—' },
+    { cle: 'modele', libelle: 'Modèle', valeur: (v) => v.modele || '—' },
+    {
+      cle: 'type',
+      libelle: 'Type',
+      badge: (v) => ({ classe: 'badge badge-standard', texte: this.labelsType[v.type] }),
+    },
+    {
+      cle: 'proprietaire',
+      libelle: 'Propriétaire',
+      valeur: (v) => this.utilisateurById[v.proprietaireId]?.nom ?? '—',
+    },
+  ];
+
+  constructor(public api: ParkingApi, public security: SecurityService, public toast: ToastService) {}
 
   ngOnInit(): void {
     void this.charger();
@@ -51,7 +65,7 @@ export class Vehicules {
       ]);
       this.filtrer();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     } finally {
       this.chargement = false;
     }
@@ -78,7 +92,6 @@ export class Vehicules {
     this.editionId = null;
     this.form = { plaque: '', marque: '', modele: '', type: 'VOITURE', proprietaireId: 0 };
     this.formVisible = true;
-    this.message = null;
   }
 
   ouvrirEdition(vehicule: Vehicule): void {
@@ -91,22 +104,21 @@ export class Vehicules {
       proprietaireId: vehicule.proprietaireId,
     };
     this.formVisible = true;
-    this.message = null;
   }
 
   async enregistrer(): Promise<void> {
     try {
       if (this.editionId) {
         await this.api.modifierVehicule(this.editionId, this.form);
-        this.message = { kind: 'succes', texte: `Véhicule ${this.form.plaque} mis à jour.` };
+        this.toast.success(`Véhicule ${this.form.plaque} mis à jour.`);
       } else {
         const vehicule = await this.api.creerVehicule(this.form);
-        this.message = { kind: 'succes', texte: `Véhicule ${vehicule.plaque} enregistré.` };
+        this.toast.success(`Véhicule ${vehicule.plaque} enregistré.`);
       }
       this.formVisible = false;
       await this.charger();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 
@@ -114,10 +126,10 @@ export class Vehicules {
     if (!confirm(`Supprimer le véhicule ${vehicule.plaque} ?`)) return;
     try {
       await this.api.supprimerVehicule(vehicule.id);
-      this.message = { kind: 'succes', texte: 'Véhicule supprimé.' };
+      this.toast.success('Véhicule supprimé.');
       await this.charger();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 }

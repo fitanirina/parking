@@ -1,24 +1,21 @@
 import { Component } from '@angular/core';
+import { ToastService } from '../../shared/toast';
+import { Colonne, DataTable } from '../../shared/data-table';
+import { Modal } from '../../shared/modal';
 import { FormsModule } from '@angular/forms';
 import { ApiError, ParkingApi } from '../../core/parking-api.service';
 import { LABELS_ROLES, LABELS_TYPE_USER } from '../../core/labels';
 import { Role, TypeUtilisateur, Utilisateur } from '../../core/models';
 import { SecurityService } from '../../core/security.service';
 
-interface Message {
-  kind: 'succes' | 'erreur';
-  texte: string;
-}
-
 @Component({
   selector: 'app-utilisateurs',
-  imports: [FormsModule],
+  imports: [FormsModule, DataTable, Modal],
   templateUrl: './utilisateurs.html',
 })
 export class Utilisateurs {
   utilisateurs: Utilisateur[] = [];
   affiches: Utilisateur[] = [];
-  message: Message | null = null;
   chargement = true;
   search = '';
 
@@ -37,7 +34,24 @@ export class Utilisateurs {
   readonly labelsRoles = LABELS_ROLES;
   readonly labelsType = LABELS_TYPE_USER;
 
-  constructor(public api: ParkingApi, public security: SecurityService) {}
+  /** Colonnes du tableau (composant partage DataTable). */
+  readonly colonnes: Colonne<Utilisateur>[] = [
+    { cle: 'nom', libelle: 'Nom', valeur: (u) => u.nom },
+    { cle: 'email', libelle: 'Email', valeur: (u) => u.email },
+    { cle: 'telephone', libelle: 'Téléphone', valeur: (u) => u.telephone || '—' },
+    {
+      cle: 'role',
+      libelle: 'Rôle',
+      badge: (u) => ({ classe: this.badgeRole(u.role), texte: this.labelsRoles[u.role] }),
+    },
+    {
+      cle: 'type',
+      libelle: 'Type',
+      badge: (u) => ({ classe: this.badgeType(u.type), texte: this.labelsType[u.type] }),
+    },
+  ];
+
+  constructor(public api: ParkingApi, public security: SecurityService, public toast: ToastService) {}
 
   ngOnInit(): void {
     void this.charger();
@@ -49,7 +63,7 @@ export class Utilisateurs {
       this.utilisateurs = await this.api.getUtilisateurs();
       this.filtrer();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     } finally {
       this.chargement = false;
     }
@@ -75,7 +89,6 @@ export class Utilisateurs {
     this.editionId = null;
     this.form = { nom: '', email: '', telephone: '', role: 'USER', type: 'STANDARD' };
     this.formVisible = true;
-    this.message = null;
   }
 
   ouvrirEdition(user: Utilisateur): void {
@@ -88,22 +101,21 @@ export class Utilisateurs {
       type: user.type,
     };
     this.formVisible = true;
-    this.message = null;
   }
 
   async enregistrer(): Promise<void> {
     try {
       if (this.editionId) {
         await this.api.modifierUtilisateur(this.editionId, this.form);
-        this.message = { kind: 'succes', texte: `Utilisateur ${this.form.nom} mis à jour.` };
+        this.toast.success(`Utilisateur ${this.form.nom} mis à jour.`);
       } else {
         const user = await this.api.creerUtilisateur(this.form);
-        this.message = { kind: 'succes', texte: `Utilisateur ${user.nom} créé.` };
+        this.toast.success(`Utilisateur ${user.nom} créé.`);
       }
       this.formVisible = false;
       await this.charger();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 
@@ -111,10 +123,10 @@ export class Utilisateurs {
     if (!confirm(`Supprimer l'utilisateur ${user.nom} ?`)) return;
     try {
       await this.api.supprimerUtilisateur(user.id);
-      this.message = { kind: 'succes', texte: 'Utilisateur supprimé.' };
+      this.toast.success('Utilisateur supprimé.');
       await this.charger();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 

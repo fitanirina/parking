@@ -1,7 +1,7 @@
-# 🅿️ Gestion Parking — Front Angular
+# Parking — Front Angular
 
-Application **Angular 20** qui remplace l'interface Thymeleaf du projet Spring Boot
-« Système de gestion d'un parking ». Le code est volontairement simple et lisible.
+Application **Angular 20** qui remplace l'interface Thymeleaf du projet Spring Boot.
+Interface sobre et moderne, **sans émoji**, code volontairement simple et lisible.
 
 ## Lancer le projet
 
@@ -18,13 +18,24 @@ Build de production : `npm run build` (résultat dans `dist/`).
 | Page | Contenu |
 |---|---|
 | **Tableau de bord** | Taux d'occupation, occupation par zone, répartition, revenus |
-| **Plan & places** | Plan visuel des places (libre / réservée / occupée / hors service), CRUD |
-| **Réservations** | Recherche, tri, filtres, pagination, refus des chevauchements (409), proposition automatique de place |
+| **Plan & places** | Plan visuel (libre / réservée / occupée / hors service), CRUD en modale |
+| **Réservations** | Recherche, tri, filtres, pagination, conflits (409), proposition automatique de place |
 | **Abonnements** | Journalier / hebdo / mensuel / annuel, statut calculé automatiquement |
-| **Entrées / Sorties** | LIBRE → OCCUPÉE à l'entrée, OCCUPÉE → LIBRE à la sortie, historique paginé |
-| **Facturation** | Factures, simulateur de tarif, forfait journalier, réduction abonné, majoration des dépassements |
-| **Véhicules** | CRUD véhicules (plaque, marque, modèle, type, propriétaire) |
-| **Utilisateurs** | CRUD utilisateurs, rôles ADMIN / MANAGER / OPERATOR / USER (sélecteur de démo dans l'en-tête) |
+| **Entrées / Sorties** | Libre → Occupée, Occupée → Libre + facture, historique paginé |
+| **Facturation** | Factures, simulateur de tarif, forfait, réduction abonné, majoration des dépassements |
+| **Véhicules** | CRUD véhicules |
+| **Utilisateurs** | CRUD utilisateurs, rôles ADMIN / MANAGER / OPERATOR / USER (sélecteur de démo) |
+
+## Design system (`src/app/shared/`)
+
+| Composant | Rôle |
+|---|---|
+| `toast.ts` | `ToastService` + notifications temporaires (succès / erreur) |
+| `modal.ts` | Fenêtres modales des formulaires |
+| `data-table.ts` | Tableau générique : colonnes, badges, actions, état vide |
+| `pagination.ts` | Pagination des listes |
+
+Les styles sont centralisés dans `src/styles.scss` (palette indigo, cartes, badges, plan).
 
 ## Architecture du code
 
@@ -32,24 +43,26 @@ Build de production : `npm run build` (résultat dans `dist/`).
 src/app/
 ├── core/                       # couches « métier »
 │   ├── models.ts               # types (Place, Reservation, Abonnement…)
-│   ├── labels.ts               # libellés FR + formats de date/heure/montant
+│   ├── labels.ts               # libellés FR + formats
 │   ├── mock-data.ts            # données de démonstration
-│   ├── parking-api.service.ts  # ⭐ API SIMULÉE (mêmes endpoints que Spring Boot)
-│   ├── tarif.service.ts        # calcul des tarifs (exigences 8 et 9)
+│   ├── parking-api.service.ts  # API SIMULÉE (mêmes endpoints que Spring Boot)
+│   ├── http-parking-api.ts     # VRAIE API (HttpClient) — même signature
+│   ├── auth.interceptor.ts     # en-tête HTTP Basic
+│   ├── tarif.service.ts        # calcul des tarifs
 │   └── security.service.ts     # simulation des rôles
-├── shared/pagination.ts        # composant de pagination réutilisable
+├── shared/                     # composants réutilisables
 └── features/<page>/            # une page = un dossier (nom.ts + nom.html)
 ```
 
-## Brancher la vraie API REST Spring Boot
+## Passer à la vraie API Spring Boot
 
-`parking-api.service.ts` **rejoue les endpoints** du cahier des charges
-(`POST /api/parking/spaces`, `GET /api/reservations?page=…`, `POST /api/parking/entries`,
-`POST /api/parking/exits`, `GET /api/parking/occupancy`…) et renvoie les mêmes
-codes d'erreur (400 validation, 404 introuvable, 409 conflit).
+1. Demarrer le backend : `cd parking && ./mvnw spring-boot:run`
+2. Dans `src/environments/environment.ts` :
 
-Pour passer en réel :
+```ts
+useMockApi: false,
+basicAuth: { username: 'admin@parking.local', password: 'admin123' },
+```
 
-1. Implémenter les mêmes méthodes avec `HttpClient` (même signature) ;
-2. Ajouter un `proxy.conf.json` en dev (`/api` → `http://localhost:8080`) ;
-3. Supprimer `mock-data.ts` quand le backend expose les données.
+Le proxy `proxy.conf.json` relaie `/api` vers `http://localhost:8080`.
+Les erreurs HTTP (400 / 404 / 409) sont traduites en messages par `HttpParkingApi`.

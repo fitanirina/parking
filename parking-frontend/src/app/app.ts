@@ -4,24 +4,25 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { LABELS_ROLES } from './core/labels';
 import { Role } from './core/models';
 import { SecurityService } from './core/security.service';
+import { Toasts } from './shared/toast';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule, Toasts],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
-  // Navigation de la sidebar
+  /** Navigation de la barre laterale. */
   readonly nav = [
-    { path: '/dashboard', label: 'Tableau de bord', icon: '📊' },
-    { path: '/places', label: 'Plan & places', icon: '🅿️' },
-    { path: '/reservations', label: 'Réservations', icon: '📅' },
-    { path: '/abonnements', label: 'Abonnements', icon: '💳' },
-    { path: '/mouvements', label: 'Entrées / Sorties', icon: '🚧' },
-    { path: '/facturation', label: 'Facturation', icon: '🧾' },
-    { path: '/vehicules', label: 'Véhicules', icon: '🚗' },
-    { path: '/utilisateurs', label: 'Utilisateurs', icon: '👥' },
+    { path: '/dashboard', label: 'Tableau de bord' },
+    { path: '/places', label: 'Plan & places' },
+    { path: '/reservations', label: 'Réservations' },
+    { path: '/abonnements', label: 'Abonnements' },
+    { path: '/mouvements', label: 'Entrées / sorties' },
+    { path: '/facturation', label: 'Facturation' },
+    { path: '/vehicules', label: 'Véhicules' },
+    { path: '/utilisateurs', label: 'Utilisateurs' },
   ];
 
   readonly roles = Object.keys(LABELS_ROLES) as Role[];

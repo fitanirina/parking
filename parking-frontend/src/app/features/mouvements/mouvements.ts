@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { ToastService } from '../../shared/toast';
+import { Colonne, DataTable } from '../../shared/data-table';
 import { FormsModule } from '@angular/forms';
 import { ApiError, ParkingApi } from '../../core/parking-api.service';
 import { LABELS_STATUT_PLACE, fmtDateTime, fmtDuree, fmtEuro, maintenantIso } from '../../core/labels';
@@ -7,14 +9,9 @@ import { dureeMinutes } from '../../core/tarif.service';
 import { Pagination } from '../../shared/pagination';
 import { SecurityService } from '../../core/security.service';
 
-interface Message {
-  kind: 'succes' | 'erreur';
-  texte: string;
-}
-
 @Component({
   selector: 'app-mouvements',
-  imports: [FormsModule, Pagination],
+  imports: [FormsModule, Pagination, DataTable],
   templateUrl: './mouvements.html',
 })
 export class Mouvements {
@@ -22,7 +19,6 @@ export class Mouvements {
   vehicules: Vehicule[] = [];
   places: Place[] = [];
   ouverts: Mouvement[] = [];
-  message: Message | null = null;
   chargement = true;
 
   search = '';
@@ -32,7 +28,29 @@ export class Mouvements {
   readonly fmtDuree = fmtDuree;
   readonly fmtEuro = fmtEuro;
 
-  constructor(public api: ParkingApi, public security: SecurityService) {}
+  /** Colonnes de l'historique (composant partage DataTable). */
+  readonly colonnes: Colonne<Mouvement>[] = [
+    { cle: 'vehicule', libelle: 'Véhicule', valeur: (m) => this.vehiculeById[m.vehiculeId]?.plaque ?? '—' },
+    { cle: 'place', libelle: 'Place', valeur: (m) => this.placeById[m.placeId]?.numero ?? '—' },
+    { cle: 'entree', libelle: 'Entrée', valeur: (m) => this.fmtDateTime(m.entree) },
+    { cle: 'sortie', libelle: 'Sortie', valeur: (m) => (m.sortie ? this.fmtDateTime(m.sortie) : '—') },
+    {
+      cle: 'duree',
+      libelle: 'Durée',
+      valeur: (m) =>
+        this.fmtDuree(m.sortie ? this.dureeMinutesSafe(m.entree, m.sortie) : this.dureeEnCours(m)),
+    },
+    {
+      cle: 'statut',
+      libelle: 'Statut',
+      badge: (m) =>
+        m.sortie
+          ? { classe: 'badge badge-neutre', texte: 'Terminé' }
+          : { classe: 'badge badge-info', texte: 'En cours' },
+    },
+  ];
+
+  constructor(public api: ParkingApi, public security: SecurityService, public toast: ToastService) {}
 
   ngOnInit(): void {
     void this.charger();
@@ -48,7 +66,7 @@ export class Mouvements {
       ]);
       this.page = await this.api.getMouvements({ page: this.page.page, size: this.page.size, search: this.search });
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     } finally {
       this.chargement = false;
     }
@@ -88,14 +106,13 @@ export class Mouvements {
         placeId: this.formEntree.placeId || undefined,
       });
       const plaque = this.vehiculeById[this.formEntree.vehiculeId]?.plaque ?? '';
-      this.message = {
-        kind: 'succes',
-        texte: `🚗 ${plaque} est entré(e) sur la place ${place.numero} (LIBRE → OCCUPÉE).${regle ? ' — ' + regle : ''}`,
-      };
+      this.toast.success(
+        `Entrée enregistrée : ${plaque} est sur la place ${place.numero} (Libre → Occupée).${regle ? ' — ' + regle : ''}`,
+      );
       this.formEntree = { vehiculeId: 0, placeId: 0 };
       await this.charger();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 
@@ -106,15 +123,11 @@ export class Mouvements {
       const vehiculeId = this.ouvertById[mouvementId]?.vehiculeId ?? 0;
       const plaque = this.vehiculeById[vehiculeId]?.plaque ?? '';
       const { facture } = await this.api.sortir(mouvementId);
-      this.message = {
-        kind: 'succes',
-        texte:
-          `🏁 ${plaque} est sorti(e) — ${fmtDuree(facture.dureeReelleMin)} de stationnement. ` +
-          `Montant : ${fmtEuro(facture.montantTotal)}. ${facture.detail}`,
-      };
+      this.toast.success(`Sortie enregistrée : ${plaque} — ${fmtDuree(facture.dureeReelleMin)} de stationnement. ` +
+          `Montant : ${fmtEuro(facture.montantTotal)}. ${facture.detail}`);
       await this.charger();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 

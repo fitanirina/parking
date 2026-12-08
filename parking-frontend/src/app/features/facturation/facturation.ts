@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { ToastService } from '../../shared/toast';
+import { Colonne, DataTable } from '../../shared/data-table';
 import { FormsModule } from '@angular/forms';
 import { ApiError, ParkingApi } from '../../core/parking-api.service';
 import { fmtDateTime, fmtDuree, fmtEuro } from '../../core/labels';
@@ -7,14 +9,9 @@ import { CalculTarif, TarifService } from '../../core/tarif.service';
 import { heuresEnMinutes } from '../../core/labels';
 import { SecurityService } from '../../core/security.service';
 
-interface Message {
-  kind: 'succes' | 'erreur';
-  texte: string;
-}
-
 @Component({
   selector: 'app-facturation',
-  imports: [FormsModule],
+  imports: [FormsModule, DataTable],
   templateUrl: './facturation.html',
 })
 export class Facturation {
@@ -23,7 +20,6 @@ export class Facturation {
   vehicules: Vehicule[] = [];
   places: Place[] = [];
   revenue: Revenue | null = null;
-  message: Message | null = null;
   chargement = true;
 
   // --- Simulateur de tarif (exigences 8 et 9) ---
@@ -40,7 +36,22 @@ export class Facturation {
   readonly fmtDuree = fmtDuree;
   readonly fmtEuro = fmtEuro;
 
-  constructor(public api: ParkingApi, public tarifs: TarifService, public security: SecurityService) {}
+  /** Colonnes des factures (composant partage DataTable). */
+  readonly colonnes: Colonne<Facture>[] = [
+    { cle: 'date', libelle: 'Date', valeur: (f) => this.fmtDateTime(f.date) },
+    { cle: 'vehicule', libelle: 'Véhicule', valeur: (f) => this.infosFacture(f).plaque },
+    { cle: 'place', libelle: 'Place', valeur: (f) => this.infosFacture(f).numero },
+    {
+      cle: 'prevue',
+      libelle: 'Durée prévue',
+      valeur: (f) => (f.dureePrevueMin > 0 ? this.fmtDuree(f.dureePrevueMin) : '—'),
+    },
+    { cle: 'reelle', libelle: 'Durée réelle', valeur: (f) => this.fmtDuree(f.dureeReelleMin) },
+    { cle: 'detail', libelle: 'Détail du calcul', valeur: (f) => f.detail, classe: 'detail-tarif' },
+    { cle: 'total', libelle: 'Montant', valeur: (f) => this.fmtEuro(f.montantTotal), classe: 'montant' },
+  ];
+
+  constructor(public api: ParkingApi, public tarifs: TarifService, public security: SecurityService, public toast: ToastService) {}
 
   ngOnInit(): void {
     void this.charger();
@@ -63,7 +74,7 @@ export class Facturation {
       this.places = places;
       this.revenue = revenue;
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     } finally {
       this.chargement = false;
     }

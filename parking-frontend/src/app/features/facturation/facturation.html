@@ -1,8 +1,3 @@
-<!-- ============ Messages ============ -->
-@if (message) {
-  <div class="alert {{ message.kind === 'succes' ? 'alert-succes' : 'alert-erreur' }}">{{ message.texte }}</div>
-}
-
 <!-- ============ Indicateurs ============ -->
 <div class="grid-kpi">
   <div class="kpi">
@@ -26,15 +21,29 @@
 <div class="deux-colonnes">
   <!-- ============ Simulateur de tarif ============ -->
   <div class="card">
-    <h2>🧮 Simulateur de tarif</h2>
+    <h2>Simulateur de tarif</h2>
     <div class="form-grid">
       <div class="champ">
         <label for="sim-prevue">Durée prévue (h)</label>
-        <input id="sim-prevue" type="number" min="0" step="0.5" [(ngModel)]="simu.dureePrevueH" (ngModelChange)="calculer()" />
+        <input
+          id="sim-prevue"
+          type="number"
+          min="0"
+          step="0.5"
+          [(ngModel)]="simu.dureePrevueH"
+          (ngModelChange)="calculer()"
+        />
       </div>
       <div class="champ">
         <label for="sim-reelle">Durée réelle (h)</label>
-        <input id="sim-reelle" type="number" min="0" step="0.5" [(ngModel)]="simu.dureeReelleH" (ngModelChange)="calculer()" />
+        <input
+          id="sim-reelle"
+          type="number"
+          min="0"
+          step="0.5"
+          [(ngModel)]="simu.dureeReelleH"
+          (ngModelChange)="calculer()"
+        />
       </div>
       <div class="champ">
         <label for="sim-zone">Zone</label>
@@ -74,58 +83,32 @@
     }
   </div>
 
-  <!-- ============ Règles de tarification ============ -->
+  <!-- ============ Regles de tarification ============ -->
   <div class="card">
-    <h2>📐 Règles appliquées</h2>
-    <ul style="line-height: 1.9; padding-left: 18px; margin: 0">
+    <h2>Règles appliquées</h2>
+    <ul style="margin: 0">
       <li><strong>Tarif horaire par zone</strong> : A = 2,00 € · B = 1,50 € · C = 1,20 €</li>
       <li><strong>Tarif minimum</strong> : 2,00 € par sortie</li>
       <li><strong>Forfait journalier</strong> : plafonné à 15,00 € / jour</li>
       <li><strong>Réduction abonné</strong> : −30 % si l'abonnement est valide</li>
       <li>
-        <strong>Dépassement</strong> : au-delà de l'horaire réservé, chaque minute supplémentaire est majorée
-        (×1,5)
+        <strong>Dépassement</strong> : au-delà de l'horaire réservé, chaque minute supplémentaire est
+        majorée (×1,5)
       </li>
     </ul>
-    <p style="font-size: 12.5px; color: #64748b; margin-bottom: 0">
-      Exemple : réservation jusqu'à 15 h, sortie à 17 h → 2 heures supplémentaires facturées avec majoration.
+    <p style="font-size: 12.5px; color: #70757e; margin-bottom: 0">
+      Exemple : réservation jusqu'à 15 h, sortie à 17 h → 2 heures supplémentaires facturées avec
+      majoration.
     </p>
   </div>
 </div>
 
 <!-- ============ Factures ============ -->
 <div class="card" style="margin-top: 18px">
-  <h2>🧾 Factures émises</h2>
-  <div class="table-wrap">
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Véhicule</th>
-          <th>Place</th>
-          <th>Durée prévue</th>
-          <th>Durée réelle</th>
-          <th>Détail du calcul</th>
-          <th>Montant</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (f of factures; track f.id) {
-          <tr>
-            <td>{{ fmtDateTime(f.date) }}</td>
-            <td>{{ infosFacture(f).plaque }}</td>
-            <td>{{ infosFacture(f).numero }}</td>
-            <td>{{ f.dureePrevueMin > 0 ? fmtDuree(f.dureePrevueMin) : '—' }}</td>
-            <td>{{ fmtDuree(f.dureeReelleMin) }}</td>
-            <td class="detail-tarif">{{ f.detail }}</td>
-            <td class="montant">{{ fmtEuro(f.montantTotal) }}</td>
-          </tr>
-        } @empty {
-          <tr>
-            <td class="vide" colspan="7">{{ chargement ? 'Chargement…' : 'Aucune facture' }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+  <h2>Factures émises</h2>
+  <app-data-table
+    [columns]="colonnes"
+    [rows]="factures"
+    [messageVide]="chargement ? 'Chargement…' : 'Aucune facture'"
+  />
 </div>

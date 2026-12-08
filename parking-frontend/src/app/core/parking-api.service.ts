@@ -61,14 +61,14 @@ function chevauche(aDebut: string, aFin: string, bDebut: string, bFin: string): 
   return new Date(aDebut) < new Date(bFin) && new Date(bDebut) < new Date(aFin);
 }
 
-interface NouvellePlace {
+export interface NouvellePlace {
   numero: string;
   zone: string;
   type: Place['type'];
   statut: PlaceStatut;
 }
 
-interface NouvelleReservation {
+export interface NouvelleReservation {
   utilisateurId: number;
   vehiculeId: number;
   placeId: number;
@@ -76,7 +76,7 @@ interface NouvelleReservation {
   departPrevue: string;
 }
 
-interface NouvelAbonnement {
+export interface NouvelAbonnement {
   utilisateurId: number;
   vehiculeId: number;
   type: Abonnement['type'];
@@ -84,7 +84,7 @@ interface NouvelAbonnement {
   fin: string;
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class ParkingApi {
   // Base de données en mémoire (les données de démonstration)
   private places: Place[] = structuredClone(MOCK.places);

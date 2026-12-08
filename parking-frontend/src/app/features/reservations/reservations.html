@@ -1,8 +1,3 @@
-<!-- ============ Messages ============ -->
-@if (message) {
-  <div class="alert {{ message.kind === 'succes' ? 'alert-succes' : 'alert-erreur' }}">{{ message.texte }}</div>
-}
-
 <!-- ============ Barre d'outils : recherche, tri, filtre ============ -->
 <div class="toolbar">
   <input
@@ -29,108 +24,78 @@
 
   <span class="spacer"></span>
   @if (security.peutOperer) {
-    <button class="btn" (click)="ouvrirCreation()">＋ Nouvelle réservation</button>
+    <button class="btn" (click)="ouvrirCreation()">+ Nouvelle réservation</button>
   }
 </div>
 
-<!-- ============ Formulaire de création ============ -->
-@if (formVisible) {
-  <div class="card">
-    <h2>Nouvelle réservation</h2>
-    <div class="form-grid">
-      <div class="champ">
-        <label for="resa-user">Client *</label>
-        <select id="resa-user" [(ngModel)]="form.utilisateurId">
-          <option [ngValue]="0">— Choisir —</option>
-          @for (u of utilisateurs; track u.id) {
-            <option [ngValue]="u.id">{{ u.nom }} ({{ labelsTypeUser[u.type] }})</option>
-          }
-        </select>
-      </div>
-      <div class="champ">
-        <label for="resa-veh">Véhicule *</label>
-        <select id="resa-veh" [(ngModel)]="form.vehiculeId">
-          <option [ngValue]="0">— Choisir —</option>
-          @for (v of vehicules; track v.id) {
-            <option [ngValue]="v.id">{{ v.plaque }} — {{ v.marque }} {{ v.modele }}</option>
-          }
-        </select>
-      </div>
-      <div class="champ">
-        <label for="resa-arr">Arrivée prévue *</label>
-        <input id="resa-arr" type="datetime-local" [(ngModel)]="form.arriveePrevue" />
-      </div>
-      <div class="champ">
-        <label for="resa-dep">Départ prévu *</label>
-        <input id="resa-dep" type="datetime-local" [(ngModel)]="form.departPrevue" />
-      </div>
-      <div class="champ">
-        <label for="resa-place">Place</label>
-        <select id="resa-place" [(ngModel)]="form.placeId">
-          <option [ngValue]="0">— Choisir ou proposer —</option>
-          @for (p of places; track p.id) {
-            @if (p.statut !== 'HORS_SERVICE') {
-              <option [ngValue]="p.id">{{ p.numero }} ({{ labelsTypePlace[p.type] }})</option>
-            }
-          }
-        </select>
-      </div>
-      <div class="champ">
-        <label>&nbsp;</label>
-        <button class="btn btn-secondaire" (click)="proposerUnePlace()">🤖 Proposer une place</button>
-      </div>
+<!-- ============ Formulaire de creation ============ -->
+<app-modal [open]="formVisible" titre="Nouvelle réservation" (close)="fermerForm()">
+  <div class="form-grid">
+    <div class="champ">
+      <label for="resa-user">Client *</label>
+      <select id="resa-user" [(ngModel)]="form.utilisateurId">
+        <option [ngValue]="0">— Choisir —</option>
+        @for (u of utilisateurs; track u.id) {
+          <option [ngValue]="u.id">{{ u.nom }} ({{ labelsTypeUser[u.type] }})</option>
+        }
+      </select>
     </div>
-
-    @if (proposition && proposition.place) {
-      <div class="regle">✅ {{ proposition.regle }} → place {{ proposition.place.numero }}</div>
-    }
-
-    <div class="form-actions">
-      <button class="btn" (click)="enregistrer()">Enregistrer</button>
-      <button class="btn btn-secondaire" (click)="fermerForm()">Annuler</button>
+    <div class="champ">
+      <label for="resa-veh">Véhicule *</label>
+      <select id="resa-veh" [(ngModel)]="form.vehiculeId">
+        <option [ngValue]="0">— Choisir —</option>
+        @for (v of vehicules; track v.id) {
+          <option [ngValue]="v.id">{{ v.plaque }} — {{ v.marque }} {{ v.modele }}</option>
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label for="resa-arr">Arrivée prévue *</label>
+      <input id="resa-arr" type="datetime-local" [(ngModel)]="form.arriveePrevue" />
+    </div>
+    <div class="champ">
+      <label for="resa-dep">Départ prévu *</label>
+      <input id="resa-dep" type="datetime-local" [(ngModel)]="form.departPrevue" />
+    </div>
+    <div class="champ">
+      <label for="resa-place">Place</label>
+      <select id="resa-place" [(ngModel)]="form.placeId">
+        <option [ngValue]="0">— Choisir ou proposer —</option>
+        @for (p of places; track p.id) {
+          @if (p.statut !== 'HORS_SERVICE') {
+            <option [ngValue]="p.id">{{ p.numero }} ({{ labelsTypePlace[p.type] }})</option>
+          }
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label>&nbsp;</label>
+      <button class="btn btn-secondaire" (click)="proposerUnePlace()">Proposer une place</button>
     </div>
   </div>
-}
+
+  @if (proposition && proposition.place) {
+    <div class="regle">{{ proposition.regle }} → place {{ proposition.place.numero }}</div>
+  }
+
+  <div class="form-actions">
+    <button class="btn" (click)="enregistrer()">Enregistrer</button>
+    <button class="btn btn-secondaire" (click)="fermerForm()">Annuler</button>
+  </div>
+</app-modal>
 
 <!-- ============ Liste ============ -->
-<div class="table-wrap">
-  <table class="table">
-    <thead>
-      <tr>
-        <th>N°</th>
-        <th>Client</th>
-        <th>Véhicule</th>
-        <th>Place</th>
-        <th>Arrivée prévue</th>
-        <th>Départ prévu</th>
-        <th>Statut</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (r of page.items; track r.id) {
-        <tr>
-          <td>{{ r.id }}</td>
-          <td>{{ utilisateurById[r.utilisateurId]?.nom ?? '—' }}</td>
-          <td>{{ vehiculeById[r.vehiculeId]?.plaque ?? '—' }}</td>
-          <td>{{ placeById[r.placeId]?.numero ?? '—' }}</td>
-          <td>{{ fmtDateTime(r.arriveePrevue) }}</td>
-          <td>{{ fmtDateTime(r.departPrevue) }}</td>
-          <td><span class="badge {{ badge(r.statut) }}">{{ labelsStatut[r.statut] }}</span></td>
-          <td>
-            @if (r.statut === 'PREVUE' && security.peutOperer) {
-              <button class="btn btn-secondaire btn-mini" (click)="annuler(r)">Annuler</button>
-            }
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td class="vide" colspan="8">{{ chargement ? 'Chargement…' : 'Aucune réservation' }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-</div>
+<app-data-table
+  [columns]="colonnes"
+  [rows]="page.items"
+  [messageVide]="chargement ? 'Chargement…' : 'Aucune réservation'"
+>
+  <ng-template #actions let-r>
+    @if (r.statut === 'PREVUE' && security.peutOperer) {
+      <button class="btn btn-secondaire btn-mini" (click)="annuler(r)">Annuler</button>
+    }
+  </ng-template>
+</app-data-table>
 
 <app-pagination
   [total]="page.total"

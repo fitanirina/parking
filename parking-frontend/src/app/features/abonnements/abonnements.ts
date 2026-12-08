@@ -1,4 +1,7 @@
 import { Component } from '@angular/core';
+import { ToastService } from '../../shared/toast';
+import { Colonne, DataTable } from '../../shared/data-table';
+import { Modal } from '../../shared/modal';
 import { FormsModule } from '@angular/forms';
 import { ApiError, ParkingApi, statutAbonnement } from '../../core/parking-api.service';
 import {
@@ -12,21 +15,15 @@ import {
 import { Abonnement, StatutAbonnement, TypeAbonnement, Utilisateur, Vehicule } from '../../core/models';
 import { SecurityService } from '../../core/security.service';
 
-interface Message {
-  kind: 'succes' | 'erreur';
-  texte: string;
-}
-
 @Component({
   selector: 'app-abonnements',
-  imports: [FormsModule],
+  imports: [FormsModule, DataTable, Modal],
   templateUrl: './abonnements.html',
 })
 export class Abonnements {
   abonnements: Abonnement[] = [];
   utilisateurs: Utilisateur[] = [];
   vehicules: Vehicule[] = [];
-  message: Message | null = null;
   chargement = true;
   search = '';
 
@@ -56,7 +53,24 @@ export class Abonnements {
     return this.abonnements.filter((a) => statutAbonnement(a) === 'EXPIRE').length;
   }
 
-  constructor(public api: ParkingApi, public security: SecurityService) {}
+  /** Colonnes du tableau (composant partage DataTable). */
+  readonly colonnes: Colonne<Abonnement>[] = [
+    { cle: 'client', libelle: 'Client', valeur: (a) => this.utilisateurById[a.utilisateurId]?.nom ?? '—' },
+    { cle: 'vehicule', libelle: 'Véhicule', valeur: (a) => this.vehiculeById[a.vehiculeId]?.plaque ?? '—' },
+    { cle: 'type', libelle: 'Type', valeur: (a) => this.labelsType[a.type] },
+    { cle: 'debut', libelle: 'Début', valeur: (a) => this.fmtDate(a.debut) },
+    { cle: 'fin', libelle: 'Fin', valeur: (a) => this.fmtDate(a.fin) },
+    {
+      cle: 'statut',
+      libelle: 'Statut (auto)',
+      badge: (a) => {
+        const s = this.statutDe(a);
+        return { classe: this.badge(s), texte: this.labelsStatut[s] };
+      },
+    },
+  ];
+
+  constructor(public api: ParkingApi, public security: SecurityService, public toast: ToastService) {}
 
   ngOnInit(): void {
     void this.charger();
@@ -72,7 +86,7 @@ export class Abonnements {
       ]);
       this.filtrer();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     } finally {
       this.chargement = false;
     }
@@ -105,17 +119,16 @@ export class Abonnements {
   ouvrirCreation(): void {
     this.form = { utilisateurId: 0, vehiculeId: 0, type: 'MENSUEL', debut: '', fin: '' };
     this.formVisible = true;
-    this.message = null;
   }
 
   async enregistrer(): Promise<void> {
     try {
       const abonnement = await this.api.creerAbonnement(this.form);
-      this.message = { kind: 'succes', texte: `Abonnement n°${abonnement.id} créé.` };
+      this.toast.success(`Abonnement n°${abonnement.id} créé.`);
       this.formVisible = false;
       await this.charger();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 
@@ -123,10 +136,10 @@ export class Abonnements {
     if (!confirm('Résilier cet abonnement ?')) return;
     try {
       await this.api.resilierAbonnement(abonnement.id);
-      this.message = { kind: 'succes', texte: 'Abonnement résilié.' };
+      this.toast.success('Abonnement résilié.');
       await this.charger();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 

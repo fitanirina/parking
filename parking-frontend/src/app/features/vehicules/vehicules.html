@@ -1,98 +1,69 @@
-<!-- ============ Messages ============ -->
-@if (message) {
-  <div class="alert {{ message.kind === 'succes' ? 'alert-succes' : 'alert-erreur' }}">{{ message.texte }}</div>
-}
-
 <!-- ============ Barre d'outils ============ -->
 <div class="toolbar">
   <input type="search" placeholder="Plaque, marque, modèle…" [(ngModel)]="search" (input)="filtrer()" />
   <span class="spacer"></span>
   @if (security.peutGerer) {
-    <button class="btn" (click)="ouvrirCreation()">＋ Nouveau véhicule</button>
+    <button class="btn" (click)="ouvrirCreation()">+ Nouveau véhicule</button>
   }
 </div>
 
 <!-- ============ Formulaire ============ -->
-@if (formVisible) {
-  <div class="card">
-    <h2>{{ editionId ? 'Modifier le véhicule' : 'Nouveau véhicule' }}</h2>
-    <div class="form-grid">
-      <div class="champ">
-        <label for="veh-plaque">Plaque *</label>
-        <input id="veh-plaque" [(ngModel)]="form.plaque" placeholder="ex. ABC 123" />
-      </div>
-      <div class="champ">
-        <label for="veh-marque">Marque</label>
-        <input id="veh-marque" [(ngModel)]="form.marque" placeholder="ex. Toyota" />
-      </div>
-      <div class="champ">
-        <label for="veh-modele">Modèle</label>
-        <input id="veh-modele" [(ngModel)]="form.modele" placeholder="ex. Yaris" />
-      </div>
-      <div class="champ">
-        <label for="veh-type">Type</label>
-        <select id="veh-type" [(ngModel)]="form.type">
-          @for (t of types; track t) {
-            <option [value]="t">{{ labelsType[t] }}</option>
-          }
-        </select>
-      </div>
-      <div class="champ">
-        <label for="veh-prop">Propriétaire *</label>
-        <select id="veh-prop" [(ngModel)]="form.proprietaireId">
-          <option [ngValue]="0">— Choisir —</option>
-          @for (u of utilisateurs; track u.id) {
-            <option [ngValue]="u.id">{{ u.nom }}</option>
-          }
-        </select>
-      </div>
+<app-modal
+  [open]="formVisible"
+  [titre]="editionId ? 'Modifier le véhicule' : 'Nouveau véhicule'"
+  (close)="formVisible = false"
+>
+  <div class="form-grid">
+    <div class="champ">
+      <label for="veh-plaque">Plaque *</label>
+      <input id="veh-plaque" [(ngModel)]="form.plaque" placeholder="ex. ABC 123" />
     </div>
-    <div class="form-actions">
-      <button class="btn" (click)="enregistrer()">Enregistrer</button>
-      <button class="btn btn-secondaire" (click)="formVisible = false">Annuler</button>
+    <div class="champ">
+      <label for="veh-marque">Marque</label>
+      <input id="veh-marque" [(ngModel)]="form.marque" placeholder="ex. Toyota" />
+    </div>
+    <div class="champ">
+      <label for="veh-modele">Modèle</label>
+      <input id="veh-modele" [(ngModel)]="form.modele" placeholder="ex. Yaris" />
+    </div>
+    <div class="champ">
+      <label for="veh-type">Type</label>
+      <select id="veh-type" [(ngModel)]="form.type">
+        @for (t of types; track t) {
+          <option [value]="t">{{ labelsType[t] }}</option>
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label for="veh-prop">Propriétaire *</label>
+      <select id="veh-prop" [(ngModel)]="form.proprietaireId">
+        <option [ngValue]="0">— Choisir —</option>
+        @for (u of utilisateurs; track u.id) {
+          <option [ngValue]="u.id">{{ u.nom }}</option>
+        }
+      </select>
     </div>
   </div>
-}
+  <div class="form-actions">
+    <button class="btn" (click)="enregistrer()">Enregistrer</button>
+    <button class="btn btn-secondaire" (click)="formVisible = false">Annuler</button>
+  </div>
+</app-modal>
 
 <!-- ============ Liste ============ -->
-<div class="table-wrap">
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Plaque</th>
-        <th>Marque</th>
-        <th>Modèle</th>
-        <th>Type</th>
-        <th>Propriétaire</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (v of affiches; track v.id) {
-        <tr>
-          <td><strong>{{ v.plaque }}</strong></td>
-          <td>{{ v.marque }}</td>
-          <td>{{ v.modele }}</td>
-          <td><span class="badge badge-standard">{{ labelsType[v.type] }}</span></td>
-          <td>
-            {{ utilisateurById[v.proprietaireId]?.nom ?? '—' }}
-            <br />
-            <small style="color: #64748b">{{ utilisateurById[v.proprietaireId]?.email ?? '' }}</small>
-          </td>
-          <td style="white-space: nowrap">
-            @if (security.peutGerer) {
-              <button class="btn btn-secondaire btn-mini" (click)="ouvrirEdition(v)">✏️</button>
-            }
-            @if (security.peutConfigurer) {
-              <button class="btn btn-danger btn-mini" (click)="supprimer(v)">🗑</button>
-            }
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td class="vide" colspan="6">{{ chargement ? 'Chargement…' : 'Aucun véhicule' }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-</div>
+<app-data-table
+  [columns]="colonnes"
+  [rows]="affiches"
+  [messageVide]="chargement ? 'Chargement…' : 'Aucun véhicule'"
+>
+  <ng-template #actions let-v>
+    @if (security.peutGerer) {
+      <button class="btn btn-secondaire btn-mini" (click)="ouvrirEdition(v)">Modifier</button>
+    }
+    @if (security.peutConfigurer) {
+      <button class="btn btn-danger btn-mini" (click)="supprimer(v)" style="margin-left: 6px">
+        Supprimer
+      </button>
+    }
+  </ng-template>
+</app-data-table>

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { ToastService } from '../../shared/toast';
 import { RouterLink } from '@angular/router';
 import { ApiError, ParkingApi, statutAbonnement } from '../../core/parking-api.service';
 import {
@@ -29,9 +30,8 @@ export class Dashboard {
   utilisateurs: Utilisateur[] = [];
   abonnements: Abonnement[] = [];
 
-  erreur = '';
 
-  constructor(private api: ParkingApi) {}
+  constructor(private api: ParkingApi, public toast: ToastService) {}
 
   ngOnInit(): void {
     void this.charger();
@@ -64,7 +64,7 @@ export class Dashboard {
 
       this.abonnementsActifs = this.abonnements.filter((a) => statutAbonnement(a) === 'ACTIF').length;
     } catch (e) {
-      this.erreur = e instanceof ApiError ? e.message : 'Erreur inattendue.';
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 

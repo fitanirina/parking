@@ -1,4 +1,7 @@
 import { Component } from '@angular/core';
+import { ToastService } from '../../shared/toast';
+import { Colonne, DataTable } from '../../shared/data-table';
+import { Modal } from '../../shared/modal';
 import { FormsModule } from '@angular/forms';
 import { ApiError, ParkingApi } from '../../core/parking-api.service';
 import {
@@ -21,14 +24,9 @@ import {
 import { Pagination } from '../../shared/pagination';
 import { SecurityService } from '../../core/security.service';
 
-interface Message {
-  kind: 'succes' | 'erreur';
-  texte: string;
-}
-
 @Component({
   selector: 'app-reservations',
-  imports: [FormsModule, Pagination],
+  imports: [FormsModule, Pagination, DataTable, Modal],
   templateUrl: './reservations.html',
 })
 export class Reservations {
@@ -36,7 +34,6 @@ export class Reservations {
   utilisateurs: Utilisateur[] = [];
   vehicules: Vehicule[] = [];
   places: Place[] = [];
-  message: Message | null = null;
   chargement = true;
 
   // Recherche / tri / filtre / pagination (exigence commune n°6)
@@ -60,7 +57,22 @@ export class Reservations {
   readonly badge = badgeStatutReservation;
   readonly fmtDateTime = fmtDateTime;
 
-  constructor(public api: ParkingApi, public security: SecurityService) {}
+  /** Colonnes du tableau (composant partage DataTable). */
+  readonly colonnes: Colonne<Reservation>[] = [
+    { cle: 'id', libelle: 'N°' },
+    { cle: 'client', libelle: 'Client', valeur: (r) => this.utilisateurById[r.utilisateurId]?.nom ?? '—' },
+    { cle: 'vehicule', libelle: 'Véhicule', valeur: (r) => this.vehiculeById[r.vehiculeId]?.plaque ?? '—' },
+    { cle: 'place', libelle: 'Place', valeur: (r) => this.placeById[r.placeId]?.numero ?? '—' },
+    { cle: 'arrivee', libelle: 'Arrivée prévue', valeur: (r) => this.fmtDateTime(r.arriveePrevue) },
+    { cle: 'depart', libelle: 'Départ prévu', valeur: (r) => this.fmtDateTime(r.departPrevue) },
+    {
+      cle: 'statut',
+      libelle: 'Statut',
+      badge: (r) => ({ classe: this.badge(r.statut), texte: this.labelsStatut[r.statut] }),
+    },
+  ];
+
+  constructor(public api: ParkingApi, public security: SecurityService, public toast: ToastService) {}
 
   ngOnInit(): void {
     void this.charger();
@@ -72,7 +84,7 @@ export class Reservations {
     try {
       this.page = await this.api.getReservations(this.query);
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     } finally {
       this.chargement = false;
     }
@@ -126,7 +138,6 @@ export class Reservations {
     this.form = { utilisateurId: 0, vehiculeId: 0, placeId: 0, arriveePrevue: '', departPrevue: '' };
     this.proposition = null;
     this.formVisible = true;
-    this.message = null;
   }
 
   fermerForm(): void {
@@ -137,10 +148,7 @@ export class Reservations {
   /** Exigence 7 : propose automatiquement une place selon le type du client. */
   async proposerUnePlace(): Promise<void> {
     if (!this.form.utilisateurId || !this.form.arriveePrevue || !this.form.departPrevue) {
-      this.message = {
-        kind: 'erreur',
-        texte: 'Choisissez d’abord un client et les dates prévues.',
-      };
+      this.toast.error('Choisissez d’abord un client et les dates prévues.');
       return;
     }
     try {
@@ -151,12 +159,11 @@ export class Reservations {
       );
       if (this.proposition.place) {
         this.form.placeId = this.proposition.place.id;
-        this.message = null;
       } else {
-        this.message = { kind: 'erreur', texte: this.proposition.regle };
+        this.toast.error(this.proposition.regle);
       }
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 
@@ -169,25 +176,22 @@ export class Reservations {
         arriveePrevue: this.form.arriveePrevue,
         departPrevue: this.form.departPrevue,
       });
-      this.message = {
-        kind: 'succes',
-        texte: `Réservation n°${reservation.id} créée sur la place ${this.placeById[reservation.placeId]?.numero ?? ''}.`,
-      };
+      this.toast.success(`Réservation n°${reservation.id} créée sur la place ${this.placeById[reservation.placeId]?.numero ?? ''}.`);
       this.fermerForm();
       await this.charger();
     } catch (e) {
       // 400 = validation, 409 = conflit de créneau, 404 = ressource inexistante
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 
   async annuler(reservation: Reservation): Promise<void> {
     try {
       await this.api.annulerReservation(reservation.id);
-      this.message = { kind: 'succes', texte: `Réservation n°${reservation.id} annulée.` };
+      this.toast.success(`Réservation n°${reservation.id} annulée.`);
       await this.charger();
     } catch (e) {
-      this.message = { kind: 'erreur', texte: e instanceof ApiError ? e.message : 'Erreur inattendue.' };
+      this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
   }
 
