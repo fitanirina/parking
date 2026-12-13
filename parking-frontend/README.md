@@ -26,6 +26,21 @@ Build de production : `npm run build` (résultat dans `dist/`).
 | **Véhicules** | CRUD véhicules |
 | **Utilisateurs** | CRUD utilisateurs, rôles ADMIN / MANAGER / OPERATOR / USER (sélecteur de démo) |
 
+## Connexion et comptes de demonstration
+
+Le site demande une connexion (page `/login`). Comptes de demonstration,
+identiques a ceux du backend :
+
+| Email | Mot de passe | Role |
+|---|---|---|
+| admin&#64;parking.local | admin123 | ADMIN |
+| manager&#64;parking.local | manager123 | MANAGER |
+| operator&#64;parking.local | operator123 | OPERATOR |
+| user&#64;parking.local | user123 | USER |
+
+La page d'inscription (`/inscription`) permet de creer un nouveau compte.
+Session conservee dans le navigateur ; bouton « Se deconnecter » dans l'en-tete.
+
 ## Design system (`src/app/shared/`)
 
 | Composant | Rôle |

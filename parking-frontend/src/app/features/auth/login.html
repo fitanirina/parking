@@ -1,0 +1,95 @@
+<div class="connexion">
+  <!-- ================= Panneau de marque ================= -->
+  <div class="connexion-panneau">
+    <div class="brand">
+      <span class="brand-marque">P</span>
+      <div>
+        <strong>Parking</strong>
+        <small>Gestion &amp; supervision</small>
+      </div>
+    </div>
+
+    <div class="connexion-pitch">
+      <h1>Le parking, piloté en toute simplicité.</h1>
+      <ul>
+        <li>Plan des places en temps réel</li>
+        <li>Réservations et abonnements</li>
+        <li>Entrées, sorties et tarification</li>
+        <li>Statistiques et facturation</li>
+      </ul>
+    </div>
+
+    <p class="connexion-note">
+      Accès sécurisé par rôles — Administrateur, Manager, Opérateur, Utilisateur.
+    </p>
+  </div>
+
+  <!-- ================= Formulaire ================= -->
+  <div class="connexion-formulaire">
+    <form class="carte-connexion" (ngSubmit)="seConnecter()">
+      <h2>Connexion</h2>
+      <p class="sous-titre">Connectez-vous pour accéder au tableau de bord.</p>
+
+      @if (erreur) {
+        <div class="alert alert-erreur">{{ erreur }}</div>
+      }
+
+      <div class="champ">
+        <label for="email">Adresse email</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="admin@parking.local"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div class="champ">
+        <label for="mdp">Mot de passe</label>
+        <div class="mdp-ligne">
+          <input
+            id="mdp"
+            [type]="afficherMdp ? 'text' : 'password'"
+            name="mdp"
+            [(ngModel)]="motDePasse"
+            placeholder="au moins 6 caractères"
+            autocomplete="current-password"
+            required
+          />
+          <button type="button" class="btn-lien" (click)="afficherMdp = !afficherMdp">
+            {{ afficherMdp ? 'Masquer' : 'Afficher' }}
+          </button>
+        </div>
+      </div>
+
+      <label class="case-rester">
+        <input type="checkbox" name="rester" [(ngModel)]="resterConnecte" />
+        Rester connecté
+      </label>
+
+      <button class="btn btn-large" type="submit" [disabled]="enCours">
+        {{ enCours ? 'Connexion en cours…' : 'Se connecter' }}
+      </button>
+
+      <p class="lien-inscription">
+        Pas encore de compte ?
+        <a routerLink="/inscription">Créer un compte</a>
+      </p>
+
+      <div class="demo">
+        <span class="demo-titre">Comptes de démonstration — cliquez pour remplir</span>
+        <div class="demo-grille">
+          @for (c of comptesDemo; track c.email) {
+            <button type="button" class="demo-chip" (click)="remplir(c.email, c.motDePasse)">
+              <strong>{{ c.libelleRole }}</strong>
+              <span>{{ c.email }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

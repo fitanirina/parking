@@ -1,0 +1,46 @@
+<div class="layout">
+  <!-- ================= Barre laterale ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-marque">P</span>
+      <div>
+        <strong>Parking</strong>
+        <small>Gestion &amp; supervision</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <span class="nav-titre">Navigation</span>
+      @for (lien of nav; track lien.path) {
+        <a [routerLink]="lien.path" routerLinkActive="active">{{ lien.label }}</a>
+      }
+    </nav>
+
+    <div class="sidebar-pied">
+      Données simulées en mémoire.<br />
+      API Spring Boot prête via <code>environment.ts</code>.
+    </div>
+  </aside>
+
+  <!-- ================= Contenu ================= -->
+  <div class="content">
+    <header class="topbar">
+      <span class="date-jour">{{ dateDuJour }}</span>
+
+      <div class="utilisateur-chip">
+        <span class="avatar">{{ initiales }}</span>
+        <div class="utilisateur-infos">
+          <strong>{{ nomUtilisateur }}</strong>
+          <span class="badge badge-info">{{ roleUtilisateur }}</span>
+        </div>
+        <button class="btn btn-secondaire btn-mini" type="button" (click)="seDeconnecter()">
+          Se déconnecter
+        </button>
+      </div>
+    </header>
+
+    <main class="page">
+      <router-outlet />
+    </main>
+  </div>
+</div>
