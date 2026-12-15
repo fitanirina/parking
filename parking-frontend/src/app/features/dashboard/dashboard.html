@@ -27,12 +27,40 @@
     <div class="libelle">Réservations à venir</div>
   </div>
   <div class="kpi">
-    <div class="valeur" style="color: #2563eb">{{ abonnementsActifs }}</div>
+    <div class="valeur" style="color: #1e3a5f">{{ abonnementsActifs }}</div>
     <div class="libelle">Abonnements actifs</div>
   </div>
   <div class="kpi">
     <div class="valeur">{{ fmt.fmtAr(revenue?.aujourdhui ?? 0) }}</div>
     <div class="libelle">Revenu du jour</div>
+  </div>
+</div>
+
+<!-- ============ Activite du jour ============ -->
+<div class="card bandeau-activite">
+  <div class="activite-item">
+    <span class="valeur">{{ entreesJour }}</span>
+    <span class="libelle">Entrées du jour</span>
+  </div>
+  <div class="activite-item">
+    <span class="valeur">{{ sortiesJour }}</span>
+    <span class="libelle">Sorties du jour</span>
+  </div>
+  <div class="activite-item">
+    <span class="valeur">{{ fmt.fmtAr(caMois) }}</span>
+    <span class="libelle">Chiffre d'affaires du mois</span>
+  </div>
+  <div class="activite-item">
+    <span class="valeur">{{ presents }}</span>
+    <span class="libelle">Véhicules présents</span>
+  </div>
+  <div class="activite-item">
+    <span class="valeur">{{ occupancy?.total ?? '…' }}</span>
+    <span class="libelle">Capacité totale</span>
+  </div>
+  <div class="activite-item">
+    <span class="valeur">{{ placesHorsService.length }}</span>
+    <span class="libelle">Places hors service</span>
   </div>
 </div>
 
@@ -174,4 +202,27 @@
       </table>
     </div>
   </div>
+</div>
+
+<!-- ============ Alertes ============ -->
+<div class="card" style="margin-top: 18px">
+  <h2>Alertes</h2>
+  <ul class="alertes-liste">
+    @for (a of abonnementsExpirants; track a.id) {
+      <li>
+        <span class="badge badge-info">Abonnement</span>
+        {{ fmt.LABELS_TYPE_ABONNEMENT[a.type] }} de {{ utilisateurById[a.utilisateurId]?.nom ?? '—' }}
+        — expire le {{ fmt.fmtDate(a.fin) }}
+      </li>
+    }
+    @for (ph of placesHorsService; track ph.id) {
+      <li>
+        <span class="badge badge-danger">Place</span>
+        {{ ph.numero }} (Zone {{ fmt.labelZone(ph.zone) }}) est hors service
+      </li>
+    }
+    @empty {
+      <li class="vide">Aucune alerte pour le moment.</li>
+    }
+  </ul>
 </div>

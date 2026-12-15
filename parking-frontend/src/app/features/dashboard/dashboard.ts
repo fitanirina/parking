@@ -5,6 +5,7 @@ import { ApiError, ParkingApi, statutAbonnement } from '../../core/parking-api.s
 import {
   LABELS_TYPE_ABONNEMENT,
   LABELS_TYPE_PLACE,
+  fmtDate,
   fmtDateTime,
   fmtDuree,
   fmtAr,
@@ -25,6 +26,12 @@ export class Dashboard {
   derniersMouvements: Mouvement[] = [];
   prochainesReservations: Reservation[] = [];
   abonnementsActifs = 0;
+  // Activite du jour / du mois (calculee sur les donnees reelles)
+  entreesJour = 0;
+  sortiesJour = 0;
+  caMois = 0;
+  presents = 0;
+  abonnementsExpirants: Abonnement[] = [];
 
   vehicules: Vehicule[] = [];
   places: Place[] = [];
@@ -50,8 +57,22 @@ export class Dashboard {
           this.api.getAbonnements(),
         ]);
 
-      const mouvements = await this.api.getMouvements({ page: 0, size: 50, search: '' });
-      this.derniersMouvements = mouvements.items.slice(0, 6);
+      const [pageMouvements, ouverts, factures] = await Promise.all([
+        this.api.getMouvements({ page: 0, size: 100, search: '' }),
+        this.api.getMouvementsOuverts(),
+        this.api.getFactures(),
+      ]);
+      const tous = pageMouvements.items;
+      this.derniersMouvements = tous.slice(0, 6);
+      this.presents = ouverts.length;
+
+      const d = new Date();
+      const p2 = (n: number) => String(n).padStart(2, '0');
+      const jour = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+      const mois = jour.slice(0, 7);
+      this.entreesJour = tous.filter((m) => m.entree.startsWith(jour)).length;
+      this.sortiesJour = tous.filter((m) => m.sortie?.startsWith(jour)).length;
+      this.caMois = factures.filter((f) => f.date.startsWith(mois)).reduce((s2, f) => s2 + f.montantTotal, 0);
 
       const resas = await this.api.getReservations({
         page: 0,
@@ -64,6 +85,14 @@ export class Dashboard {
       this.prochainesReservations = resas.items.filter((r) => r.arriveePrevue >= maintenant).slice(0, 5);
 
       this.abonnementsActifs = this.abonnements.filter((a) => statutAbonnement(a) === 'ACTIF').length;
+
+      // Abonnements qui expirent dans les 7 jours
+      const debut = new Date(`${jour}T00:00`).getTime();
+      this.abonnementsExpirants = this.abonnements.filter((a) => {
+        if (statutAbonnement(a) !== 'ACTIF') return false;
+        const reste = Math.floor((new Date(`${a.fin}T23:59`).getTime() - debut) / 86400000);
+        return reste >= 0 && reste <= 7;
+      });
     } catch (e) {
       this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');
     }
@@ -81,6 +110,10 @@ export class Dashboard {
 
   get utilisateurById(): Record<number, Utilisateur> {
     return indexById(this.utilisateurs);
+  }
+
+  get placesHorsService(): Place[] {
+    return this.places.filter((p) => p.statut === 'HORS_SERVICE');
   }
 
   get abonnementDuJour(): Abonnement | undefined {
@@ -103,5 +136,5 @@ export class Dashboard {
     )`;
   }
 
-  readonly fmt = { fmtDateTime, fmtDuree, fmtAr, labelZone, LABELS_TYPE_PLACE, LABELS_TYPE_ABONNEMENT };
+  readonly fmt = { fmtDate, fmtDateTime, fmtDuree, fmtAr, labelZone, LABELS_TYPE_PLACE, LABELS_TYPE_ABONNEMENT };
 }

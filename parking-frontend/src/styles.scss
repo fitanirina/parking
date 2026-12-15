@@ -1,18 +1,19 @@
 // ============================================================
-// Design system — palette sombre + accent indigo, sobre et moderne
+// PARKA — Parking Administration & Reservation
+// Design system : bleu nuit profond, bleu ardoise, blanc casse
 // ============================================================
 
-// --- Palette ---
-$accent: #4f46e5;
-$accent-dark: #4338ca;
-$accent-soft: rgba(79, 70, 229, 0.1);
-$sidebar: #14161b;
-$sidebar-hover: #1e2128;
-$bg: #f5f6f8;
+// --- Palette officielle ---
+$accent: #1e3a5f; // bleu nuit profond
+$accent-dark: #16304f;
+$accent-soft: rgba(30, 58, 95, 0.1);
+$sidebar: #101a2b; // bleu nuit (barre laterale)
+$sidebar-hover: #1a2c45;
+$bg: #f6f5f2; // blanc casse
 $surface: #ffffff;
-$border: #e8eaed;
-$text: #16181d;
-$text-soft: #70757e;
+$border: #e6e4dd; // gris clair
+$text: #14181f;
+$text-soft: #6b7280;
 $libre: #059669;
 $reservee: #d97706;
 $occupee: #dc2626;
@@ -38,7 +39,7 @@ body {
 }
 
 ::selection {
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(30, 58, 95, 0.18);
 }
 
 :focus-visible {
@@ -75,7 +76,9 @@ body {
   padding: 0 6px 4px;
 
   .brand-marque {
-    background: linear-gradient(135deg, $accent, #7c73ff);
+    display: grid;
+    place-items: center;
+    background: transparent;
     color: #fff;
     font-weight: 800;
     width: 36px;
@@ -85,7 +88,7 @@ body {
     place-items: center;
     font-size: 17px;
     letter-spacing: 0.02em;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    box-shadow: 0 4px 12px rgba(30, 58, 95, 0.35);
   }
 
   strong {
@@ -352,7 +355,7 @@ body {
 }
 .badge-info {
   background: #eef2ff;
-  color: #4338ca;
+  color: #16304f;
 }
 .badge-danger {
   background: #fef2f2;
@@ -372,7 +375,7 @@ body {
 }
 .badge-abonne {
   background: #eef2ff;
-  color: #4338ca;
+  color: #16304f;
 }
 .badge-standard {
   background: #f1f5f9;
@@ -479,7 +482,7 @@ textarea {
   &:focus {
     outline: none;
     border-color: $accent;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
   }
 }
 
@@ -538,7 +541,7 @@ input[type='checkbox'] {
 
 .alert-info {
   background: #eef2ff;
-  color: #4338ca;
+  color: #16304f;
   border: 1px solid #c7d2fe;
 }
 
@@ -909,7 +912,7 @@ input[type='checkbox'] {
 }
 
 .barre-remplie {
-  background: linear-gradient(90deg, $accent, #7c73ff);
+  background: linear-gradient(90deg, $accent, #3b6ea5);
   height: 100%;
   border-radius: 99px;
   transition: width 0.4s ease;
@@ -969,7 +972,7 @@ input[type='checkbox'] {
 .regle {
   display: inline-block;
   background: #eef2ff;
-  color: #4338ca;
+  color: #16304f;
   border: 1px solid #c7d2fe;
   border-radius: 8px;
   padding: 7px 11px;
@@ -1029,7 +1032,7 @@ ul {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: linear-gradient(135deg, $accent, #7c73ff);
+    background: linear-gradient(135deg, $accent, #3b6ea5);
     color: #fff;
     display: grid;
     place-items: center;
@@ -1086,7 +1089,7 @@ ul {
 
 .connexion-panneau {
   flex: 1;
-  background: linear-gradient(150deg, #14161b 0%, #1c1f2e 55%, #2b2652 100%);
+  background: linear-gradient(150deg, #0f172a 0%, #16233b 55%, #1e3a5f 100%);
   color: #e5e7eb;
   padding: 40px 48px;
   display: flex;
@@ -1283,5 +1286,56 @@ ul {
 
   .connexion-pitch {
     margin: 26px 0;
+  }
+}
+
+// ============================================================
+// Dashboard : bandeau d'activite + alertes
+// ============================================================
+.bandeau-activite {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 0;
+
+  .activite-item {
+    flex: 1 1 140px;
+    padding: 14px 18px;
+    border-left: 1px solid $border;
+
+    &:first-child {
+      border-left: none;
+    }
+
+    .valeur {
+      display: block;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .libelle {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: $text-soft;
+    }
+  }
+}
+
+.alertes-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    color: #3f444c;
   }
 }
