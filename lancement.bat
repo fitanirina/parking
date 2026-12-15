@@ -7,13 +7,13 @@ echo    Projet Parking - Lancement en une fois
 echo ============================================
 echo.
 
-rem --- Backend Spring Boot (port 8080) ---
+rem --- Backend Spring Boot (port 8081) ---
 where java >nul 2>nul
 if errorlevel 1 (
     echo [Info] Java non detecte : le backend ne sera pas lance.
     echo        Le front fonctionne quand meme en mode simule.
 ) else (
-    echo Demarrage du backend Spring Boot sur le port 8080...
+    echo Demarrage du backend Spring Boot sur le port 8081...
     start "Parking - Backend" /d "%~dp0parking" cmd /k "mvnw.cmd spring-boot:run"
 )
 

@@ -79,5 +79,5 @@ useMockApi: false,
 basicAuth: { username: 'admin@parking.local', password: 'admin123' },
 ```
 
-Le proxy `proxy.conf.json` relaie `/api` vers `http://localhost:8080`.
+Le proxy `proxy.conf.json` relaie `/api` vers `http://localhost:8081`.
 Les erreurs HTTP (400 / 404 / 409) sont traduites en messages par `HttpParkingApi`.

@@ -9,8 +9,8 @@ cd parking
 ./mvnw spring-boot:run      # (ou mvn spring-boot:run)
 ```
 
-- API : `http://localhost:8080/api/...`
-- Console H2 : `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:parking`, user `sa`)
+- API : `http://localhost:8081/api/...`
+- Console H2 : `http://localhost:8081/h2-console` (JDBC URL `jdbc:h2:mem:parking`, user `sa`)
 
 ## Architecture respectant le cahier des charges
 
@@ -68,4 +68,4 @@ useMockApi: false,               // passe de l'API simulee a l'API reelle
 basicAuth: { username: 'admin@parking.local', password: 'admin123' },
 ```
 
-Le developpeur Angular relaie `/api` vers `:8080` via `proxy.conf.json`.
+Le developpeur Angular relaie `/api` vers `:8081` via `proxy.conf.json`.

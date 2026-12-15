@@ -67,12 +67,14 @@ public class ReservationServiceImpl implements ReservationService {
                 // statut inconnu : on ignore simplement le filtre
             }
         }
+        // copie finale : une variable modifiee ne peut pas etre capturee par la lambda
+        final StatutReservation statutFiltre = statutEnum;
 
         String needle = search == null ? "" : search.trim().toLowerCase(Locale.ROOT);
         Specification<Reservation> spec = (root, query, cb) -> {
             List<jakarta.persistence.criteria.Predicate> preds = new ArrayList<>();
-            if (statutEnum != null) {
-                preds.add(cb.equal(root.get("statut"), statutEnum));
+            if (statutFiltre != null) {
+                preds.add(cb.equal(root.get("statut"), statutFiltre));
             }
             if (!needle.isEmpty()) {
                 String like = "%" + needle + "%";

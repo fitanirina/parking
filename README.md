@@ -13,7 +13,7 @@ Ceci est un projet de gestion de parking.
 
 ```bash
 # 1. API (Java 17+)
-cd parking && ./mvnw spring-boot:run        # → http://localhost:8080
+cd parking && ./mvnw spring-boot:run        # → http://localhost:8081
 
 # 2. Front (Node 18+)
 cd parking-frontend && npm install && npm start   # → http://localhost:4200

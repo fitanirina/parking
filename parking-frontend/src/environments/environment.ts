@@ -3,7 +3,7 @@
  *
  * useMockApi = true  -> l'API simulee en memoire est utilisee (aucun backend requis).
  * useMockApi = false -> l'application appelle la vraie API Spring Boot
- *                       (demarree sur http://localhost:8080, relaiee par proxy.conf.json).
+ *                       (demarree sur http://localhost:8081, relaiee par proxy.conf.json).
  */
 export const environment = {
   production: false,
