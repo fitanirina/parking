@@ -2,6 +2,7 @@ package com.example.parking.dto.response;
 
 import com.example.parking.entity.Abonnement;
 import com.example.parking.entity.TypeAbonnement;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.time.LocalDate;
 
@@ -10,8 +11,8 @@ public record AbonnementResponse(
         Long utilisateurId,
         Long vehiculeId,
         TypeAbonnement type,
-        LocalDate debut,
-        LocalDate fin,
+        @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd") LocalDate debut,
+        @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd") LocalDate fin,
         boolean resilie,
         String statut) {
 
