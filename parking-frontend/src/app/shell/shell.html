@@ -14,6 +14,9 @@
       @for (lien of nav; track lien.path) {
         <a [routerLink]="lien.path" routerLinkActive="active">{{ lien.label }}</a>
       }
+      @if (security.peutConfigurer) {
+        <a routerLink="/parametres" routerLinkActive="active">Paramètres</a>
+      }
     </nav>
 
     <div class="sidebar-pied">

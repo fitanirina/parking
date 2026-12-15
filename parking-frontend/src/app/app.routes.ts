@@ -60,6 +60,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/vehicules/vehicules').then((m) => m.Vehicules),
       },
       {
+        path: 'parametres',
+        title: 'Paramètres — PARKA',
+        loadComponent: () => import('./features/parametres/parametres').then((m) => m.Parametres),
+      },
+      {
         path: 'utilisateurs',
         title: 'Utilisateurs — PARKA',
         loadComponent: () => import('./features/utilisateurs/utilisateurs').then((m) => m.Utilisateurs),

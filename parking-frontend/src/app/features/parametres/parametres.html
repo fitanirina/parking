@@ -1,0 +1,100 @@
+<div class="page-entete">
+  <div>
+    <h1>Paramètres</h1>
+    <p>Configuration générale du parking : identité, contacts et tarifs.</p>
+  </div>
+</div>
+
+<div class="deux-colonnes">
+  <!-- ============ Identite du parking ============ -->
+  <div class="card">
+    <h2>Identité du parking</h2>
+    <div class="champ">
+      <label for="p-nom">Nom du parking *</label>
+      <input id="p-nom" [(ngModel)]="form.nom" placeholder="ex. PARKA — Parking Ankorondrano" />
+    </div>
+    <div class="champ">
+      <label for="p-adresse">Adresse</label>
+      <input id="p-adresse" [(ngModel)]="form.adresse" placeholder="Quartier, Antananarivo" />
+    </div>
+    <div class="champ">
+      <label for="p-tel">Téléphone</label>
+      <input id="p-tel" [(ngModel)]="form.telephone" placeholder="+261 34 …" />
+    </div>
+    <div class="champ">
+      <label for="p-email">Email</label>
+      <input id="p-email" type="email" [(ngModel)]="form.email" placeholder="contact@…" />
+    </div>
+    <div class="form-actions">
+      <button class="btn" (click)="enregistrer()">Enregistrer</button>
+      <button class="btn btn-secondaire" (click)="reinitialiser()">Annuler</button>
+    </div>
+  </div>
+
+  <!-- ============ General ============ -->
+  <div class="card">
+    <h2>Général</h2>
+    <div class="ligne-param">
+      <span class="cle">Monnaie</span>
+      <span class="valeur">Ariary malgache (Ar) — MGA</span>
+    </div>
+    <div class="ligne-param">
+      <span class="cle">Format des montants</span>
+      <span class="valeur">{{ fmt.fmtAr(120000) }}</span>
+    </div>
+    <div class="ligne-param">
+      <span class="cle">Fuseau horaire</span>
+      <span class="valeur">Indian/Antananarivo (UTC+3)</span>
+    </div>
+    <div class="ligne-param">
+      <span class="cle">Format des dates</span>
+      <span class="valeur">JJ/MM/AAAA — heure 24 h</span>
+    </div>
+    <div class="ligne-param">
+      <span class="cle">Langue</span>
+      <span class="valeur">Français</span>
+    </div>
+    <p class="note">
+      Ces valeurs sont définies pour le contexte malgache et s'appliquent à toute l'application.
+    </p>
+  </div>
+</div>
+
+<!-- ============ Tarifs ============ -->
+<div class="card" style="margin-top: 18px">
+  <h2>Tarifs en vigueur (ariary)</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Zone</th>
+          <th>Tarif horaire</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (z of zones; track z) {
+          <tr>
+            <td>Zone {{ fmt.labelZone(z) }}</td>
+            <td class="montant">{{ fmt.fmtAr(tarifHoraire[z]) }} / h</td>
+          </tr>
+        }
+        <tr>
+          <td>Tarif minimum par sortie</td>
+          <td class="montant">{{ fmt.fmtAr(tarifMinimum) }}</td>
+        </tr>
+        <tr>
+          <td>Forfait journalier (plafond)</td>
+          <td class="montant">{{ fmt.fmtAr(forfait) }} / jour</td>
+        </tr>
+        <tr>
+          <td>Réduction abonné valide</td>
+          <td class="montant">− 30 %</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">
+    Les tarifs sont modifiables dans le moteur de tarification
+    (<code>tarif.service.ts</code> côté front, <code>TarifServiceImpl</code> côté backend).
+  </p>
+</div>

@@ -1,6 +1,8 @@
-# parking
+# PARKA — Parking Administration & Reservation
 
-Ceci est un projet de gestion de parking.
+Projet de gestion de parking adapte au contexte **Madagascar** : montants en
+**ariary (Ar)**, donnees de demonstration locales (noms, +261, vehicules),
+fuseau horaire `Indian/Antananarivo`, interface en francais.
 
 ## Structure
 

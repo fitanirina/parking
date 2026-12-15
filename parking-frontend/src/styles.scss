@@ -78,17 +78,9 @@ body {
   .brand-marque {
     display: grid;
     place-items: center;
-    background: transparent;
-    color: #fff;
-    font-weight: 800;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    font-size: 17px;
-    letter-spacing: 0.02em;
-    box-shadow: 0 4px 12px rgba(30, 58, 95, 0.35);
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
   }
 
   strong {
@@ -864,8 +856,56 @@ input[type='checkbox'] {
     grid-template-columns: 1fr;
   }
 
+  // Petits ecrans : la sidebar devient une barre de navigation horizontale
+  // (jamais masquee : la navigation reste accessible sur mobile)
+  .layout {
+    flex-direction: column;
+  }
+
   .sidebar {
-    display: none;
+    width: 100%;
+    height: auto;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+    .brand,
+    .sidebar-pied {
+      display: none;
+    }
+
+    .nav {
+      flex-direction: row;
+      gap: 4px;
+      margin-top: 0;
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 2px;
+
+      .nav-titre {
+        display: none;
+      }
+
+      a {
+        white-space: nowrap;
+        padding: 8px 11px;
+
+        &.active::before {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
   }
 }
 
@@ -1337,5 +1377,44 @@ ul {
     gap: 9px;
     font-size: 13.5px;
     color: #3f444c;
+  }
+}
+
+// ============================================================
+// Page Parametres
+// ============================================================
+.ligne-param {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid $border;
+  font-size: 13.5px;
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+
+  .cle {
+    color: $text-soft;
+  }
+
+  .valeur {
+    font-weight: 600;
+    text-align: right;
+  }
+}
+
+.note {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: $text-soft;
+
+  code {
+    background: #f1f0ec;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
   }
 }

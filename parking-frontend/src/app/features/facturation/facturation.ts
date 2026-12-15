@@ -4,6 +4,7 @@ import { Colonne, DataTable } from '../../shared/data-table';
 import { FormsModule } from '@angular/forms';
 import { ApiError, ParkingApi } from '../../core/parking-api.service';
 import { fmtDateTime, fmtDuree, fmtAr } from '../../core/labels';
+import { SettingsService } from '../../core/settings.service';
 import { Facture, Mouvement, Place, Revenue, Utilisateur, Vehicule } from '../../core/models';
 import { CalculTarif, TarifService } from '../../core/tarif.service';
 import { heuresEnMinutes } from '../../core/labels';
@@ -15,6 +16,11 @@ import { SecurityService } from '../../core/security.service';
   templateUrl: './facturation.html',
 })
 export class Facturation {
+  get identite(): string {
+    const p = this.settings.valeur;
+    return `${p.nom} · ${p.adresse} · ${p.telephone}`;
+  }
+
   factures: Facture[] = [];
   mouvements: Mouvement[] = [];
   vehicules: Vehicule[] = [];
@@ -51,7 +57,7 @@ export class Facturation {
     { cle: 'total', libelle: 'Montant', valeur: (f) => this.fmtAr(f.montantTotal), classe: 'montant' },
   ];
 
-  constructor(public api: ParkingApi, public tarifs: TarifService, public security: SecurityService, public toast: ToastService) {}
+  constructor(public api: ParkingApi, public tarifs: TarifService, public security: SecurityService, public toast: ToastService, private settings: SettingsService) {}
 
   ngOnInit(): void {
     void this.charger();

@@ -1,6 +1,7 @@
-# Parking — Front Angular
+# PARKA — Front Angular
 
-Application **Angular 20** qui remplace l'interface Thymeleaf du projet Spring Boot.
+Application **Angular 20** de PARKA (Parking Administration & Reservation).
+Contexte **Madagascar** : ariary (Ar), donnees locales, dates JJ/MM/AAAA.
 Interface sobre et moderne, **sans émoji**, code volontairement simple et lisible.
 
 ## Lancer le projet
@@ -13,18 +14,19 @@ npm start        # → http://localhost:4200
 
 Build de production : `npm run build` (résultat dans `dist/`).
 
-## Les 8 pages
+## Les pages
 
 | Page | Contenu |
 |---|---|
-| **Tableau de bord** | Taux d'occupation, occupation par zone, répartition, revenus |
+| **Tableau de bord** | KPIs du jour (entrees, sorties, CA du mois, presents), occupation par zone, revenus, alertes (abonnements qui expirent, places hors service) |
 | **Plan & places** | Plan visuel (libre / réservée / occupée / hors service), CRUD en modale |
 | **Réservations** | Recherche, tri, filtres, pagination, conflits (409), proposition automatique de place |
 | **Abonnements** | Journalier / hebdo / mensuel / annuel, statut calculé automatiquement |
 | **Entrées / Sorties** | Libre → Occupée, Occupée → Libre + facture, historique paginé |
 | **Facturation** | Factures, simulateur de tarif, forfait, réduction abonné, majoration des dépassements |
 | **Véhicules** | CRUD véhicules |
-| **Utilisateurs** | CRUD utilisateurs, rôles ADMIN / MANAGER / OPERATOR / USER (sélecteur de démo) |
+| **Utilisateurs** | CRUD utilisateurs, roles affiches : Administrateur / Gestionnaire / Agent / Client |
+| **Paramètres** | Identite du parking (nom, adresse, contacts), monnaie, fuseau, tarifs en vigueur |
 
 ## Connexion et comptes de demonstration
 
@@ -33,10 +35,10 @@ identiques a ceux du backend :
 
 | Email | Mot de passe | Role |
 |---|---|---|
-| admin&#64;parking.local | admin123 | ADMIN |
-| manager&#64;parking.local | manager123 | MANAGER |
-| operator&#64;parking.local | operator123 | OPERATOR |
-| user&#64;parking.local | user123 | USER |
+| admin&#64;parking.local | admin123 | Administrateur |
+| manager&#64;parking.local | manager123 | Gestionnaire |
+| operator&#64;parking.local | operator123 | Agent |
+| user&#64;parking.local | user123 | Client |
 
 La page d'inscription (`/inscription`) permet de creer un nouveau compte.
 Session conservee dans le navigateur ; bouton « Se deconnecter » dans l'en-tete.
