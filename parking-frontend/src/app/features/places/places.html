@@ -16,7 +16,7 @@
   <select [(ngModel)]="filtres.zone" (change)="charger()">
     <option value="">Toutes les zones</option>
     @for (z of zones; track z) {
-      <option [value]="z">Zone {{ z }}</option>
+      <option [value]="z">Zone {{ zone(z) }}</option>
     }
   </select>
   <select [(ngModel)]="filtres.type" (change)="charger()">
@@ -89,7 +89,7 @@
 } @else {
   @for (g of parZone; track g.zone) {
     <div class="zone-titre">
-      <h3>Zone {{ g.zone }}</h3>
+      <h3>Zone {{ zone(g.zone) }}</h3>
       <span class="ligne"></span>
       <span class="zone-meta">{{ g.places.length }} place(s)</span>
     </div>
@@ -116,7 +116,7 @@
           <span class="badge {{ badge(selection.statut) }}" style="margin-left: 8px">
             {{ labelsStatut[selection.statut] }}
           </span>
-          <div class="infos">Zone {{ selection.zone }} · Type {{ labelsType[selection.type] }}</div>
+          <div class="infos">Zone {{ zone(selection.zone) }} · Type {{ labelsType[selection.type] }}</div>
         </div>
         <span style="flex: 1"></span>
         @if (security.peutGerer) {

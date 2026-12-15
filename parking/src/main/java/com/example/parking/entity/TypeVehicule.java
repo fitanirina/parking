@@ -1,9 +1,12 @@
 package com.example.parking.entity;
 
-/** Type de véhicule. */
+/** Categories de vehicules rencontrees a Madagascar. */
 public enum TypeVehicule {
-    VOITURE,
     MOTO,
-    CAMION,
-    ELECTRIQUE
+    CITADINE,
+    BERLINE,
+    SUV,
+    PICKUP,
+    UTILITAIRE,
+    CAMION
 }

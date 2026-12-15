@@ -3,7 +3,7 @@ import { ToastService } from '../../shared/toast';
 import { Colonne, DataTable } from '../../shared/data-table';
 import { FormsModule } from '@angular/forms';
 import { ApiError, ParkingApi } from '../../core/parking-api.service';
-import { LABELS_STATUT_PLACE, fmtDateTime, fmtDuree, fmtEuro, maintenantIso } from '../../core/labels';
+import { LABELS_STATUT_PLACE, fmtDateTime, fmtDuree, fmtAr, maintenantIso } from '../../core/labels';
 import { Facture, Mouvement, Page, Place, Vehicule } from '../../core/models';
 import { dureeMinutes } from '../../core/tarif.service';
 import { Pagination } from '../../shared/pagination';
@@ -26,7 +26,7 @@ export class Mouvements {
 
   readonly fmtDateTime = fmtDateTime;
   readonly fmtDuree = fmtDuree;
-  readonly fmtEuro = fmtEuro;
+  readonly fmtAr = fmtAr;
 
   /** Colonnes de l'historique (composant partage DataTable). */
   readonly colonnes: Colonne<Mouvement>[] = [
@@ -124,7 +124,7 @@ export class Mouvements {
       const plaque = this.vehiculeById[vehiculeId]?.plaque ?? '';
       const { facture } = await this.api.sortir(mouvementId);
       this.toast.success(`Sortie enregistrée : ${plaque} — ${fmtDuree(facture.dureeReelleMin)} de stationnement. ` +
-          `Montant : ${fmtEuro(facture.montantTotal)}. ${facture.detail}`);
+          `Montant : ${fmtAr(facture.montantTotal)}. ${facture.detail}`);
       await this.charger();
     } catch (e) {
       this.toast.error(e instanceof ApiError ? e.message : 'Erreur inattendue.');

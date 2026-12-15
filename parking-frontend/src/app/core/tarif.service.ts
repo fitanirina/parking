@@ -3,16 +3,22 @@
 // ============================================================
 import { Injectable } from '@angular/core';
 import { TypeUtilisateur } from './models';
+import { fmtAr } from './labels';
 
-/** Tarif horaire par zone (en euros). */
+/**
+ * Tarif horaire par zone, en ariary (Ar) — Madagascar.
+ * Configurable : ces valeurs sont des exemples de demonstration.
+ */
 export const TARIFS_HORAIRE: Record<string, number> = {
-  A: 2.0, // zone principale
-  B: 1.5,
-  C: 1.2,
+  A: 2000, // zone Standard
+  B: 1500, // zone VIP
+  C: 1000, // zone Abonnes
+  D: 2500, // zone Prioritaire
+  E: 500, // zone Deux-roues
 };
 
-export const TARIF_MINIMUM = 2.0; // montant minimum d'une sortie
-export const FORFAIT_JOURNALIER = 15.0; // plafond par journée de stationnement
+export const TARIF_MINIMUM = 1000; // montant minimum d'une sortie (Ar)
+export const FORFAIT_JOURNALIER = 8000; // plafond par journee de stationnement (Ar)
 export const REMISE_ABONNE = 0.3; // -30 % pour les abonnés valides
 export const MAJORATION_DEPASSEMENT = 1.5; // majoration des heures supplémentaires
 
@@ -56,21 +62,19 @@ export class TarifService {
     const dureeNormale = dureePrevue > 0 ? Math.min(dureeReelle, dureePrevue) : dureeReelle;
     let base = (dureeNormale / 60) * tarifHoraire;
     const parts: string[] = [];
-    parts.push(`${(dureeNormale / 60).toFixed(1).replace('.', ',')} h × ${tarifHoraire.toFixed(2).replace('.', ',')} € (zone ${input.zone})`);
+    parts.push(`${(dureeNormale / 60).toFixed(1).replace('.', ',')} h × ${fmtAr(tarifHoraire)} (zone ${input.zone})`);
 
-    // 2. forfait journalier : on ne dépasse jamais 15 € par journée
+    // 2. forfait journalier : on ne depasse jamais 8 000 Ar par journee
     if (base > FORFAIT_JOURNALIER) {
       base = FORFAIT_JOURNALIER;
-      parts.push(`plafonné au forfait journalier ${FORFAIT_JOURNALIER.toFixed(2).replace('.', ',')} €`);
+      parts.push(`plafonné au forfait journalier ${fmtAr(FORFAIT_JOURNALIER)}`);
     }
 
     // 3. heures supplémentaires (dépassement de l'horaire prévu) : majorées
     const heuresSup = dureePrevue > 0 ? Math.max(0, dureeReelle - dureePrevue) : 0;
     const depassement = (heuresSup / 60) * tarifHoraire * MAJORATION_DEPASSEMENT;
     if (heuresSup > 0) {
-      parts.push(
-        `+ ${heuresSup} min supp. × ${MAJORATION_DEPASSEMENT} = ${depassement.toFixed(2).replace('.', ',')} €`,
-      );
+      parts.push(`+ ${heuresSup} min supp. × ${MAJORATION_DEPASSEMENT} = ${fmtAr(depassement)}`);
     }
 
     let total = base + depassement;
@@ -80,13 +84,13 @@ export class TarifService {
     if (input.abonnementValide && total > 0) {
       remise = total * REMISE_ABONNE;
       total -= remise;
-      parts.push(`− 30 % abonné (${remise.toFixed(2).replace('.', ',')} €)`);
+      parts.push(`− 30 % abonné (${fmtAr(remise)})`);
     }
 
     // 5. tarif minimum
     if (total > 0 && total < TARIF_MINIMUM) {
       total = TARIF_MINIMUM;
-      parts.push(`tarif minimum ${TARIF_MINIMUM.toFixed(2).replace('.', ',')} €`);
+      parts.push(`tarif minimum ${fmtAr(TARIF_MINIMUM)}`);
     }
 
     return {
@@ -94,11 +98,12 @@ export class TarifService {
       montantDepassement: arrondi(depassement),
       remiseAbonne: arrondi(remise),
       montantTotal: arrondi(total),
-      detail: parts.join(' ') + ' = ' + total.toFixed(2).replace('.', ',') + ' €',
+      detail: parts.join(' ') + ' = ' + fmtAr(total),
     };
   }
 }
 
+/** Ariary : toujours un entier (pas de decimales). */
 function arrondi(v: number): number {
-  return Math.round(v * 100) / 100;
+  return Math.round(v);
 }

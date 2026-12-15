@@ -8,6 +8,7 @@ import {
   LABELS_TYPE_PLACE,
   badgeStatutPlace,
   versInputDate,
+  labelZone,
 } from '../../core/labels';
 import { Place, PlaceStatut, PlaceType } from '../../core/models';
 import { SecurityService } from '../../core/security.service';
@@ -18,6 +19,8 @@ import { SecurityService } from '../../core/security.service';
   templateUrl: './places.html',
 })
 export class Places {
+  readonly zone = labelZone;
+
   places: Place[] = [];
   zones: string[] = [];
   chargement = true;

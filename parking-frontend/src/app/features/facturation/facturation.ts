@@ -3,7 +3,7 @@ import { ToastService } from '../../shared/toast';
 import { Colonne, DataTable } from '../../shared/data-table';
 import { FormsModule } from '@angular/forms';
 import { ApiError, ParkingApi } from '../../core/parking-api.service';
-import { fmtDateTime, fmtDuree, fmtEuro } from '../../core/labels';
+import { fmtDateTime, fmtDuree, fmtAr } from '../../core/labels';
 import { Facture, Mouvement, Place, Revenue, Utilisateur, Vehicule } from '../../core/models';
 import { CalculTarif, TarifService } from '../../core/tarif.service';
 import { heuresEnMinutes } from '../../core/labels';
@@ -34,7 +34,7 @@ export class Facturation {
 
   readonly fmtDateTime = fmtDateTime;
   readonly fmtDuree = fmtDuree;
-  readonly fmtEuro = fmtEuro;
+  readonly fmtAr = fmtAr;
 
   /** Colonnes des factures (composant partage DataTable). */
   readonly colonnes: Colonne<Facture>[] = [
@@ -48,7 +48,7 @@ export class Facturation {
     },
     { cle: 'reelle', libelle: 'Durée réelle', valeur: (f) => this.fmtDuree(f.dureeReelleMin) },
     { cle: 'detail', libelle: 'Détail du calcul', valeur: (f) => f.detail, classe: 'detail-tarif' },
-    { cle: 'total', libelle: 'Montant', valeur: (f) => this.fmtEuro(f.montantTotal), classe: 'montant' },
+    { cle: 'total', libelle: 'Montant', valeur: (f) => this.fmtAr(f.montantTotal), classe: 'montant' },
   ];
 
   constructor(public api: ParkingApi, public tarifs: TarifService, public security: SecurityService, public toast: ToastService) {}

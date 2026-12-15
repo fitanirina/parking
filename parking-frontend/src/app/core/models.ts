@@ -4,12 +4,12 @@
 
 // --- Enumérations (valeurs sans accent pour rester simples) ---
 
-export type PlaceType = 'STANDARD' | 'PMR' | 'VIP' | 'ABONNE';
+export type PlaceType = 'STANDARD' | 'PMR' | 'VIP' | 'ABONNE' | 'ELECTRIQUE';
 export type PlaceStatut = 'LIBRE' | 'RESERVEE' | 'OCCUPEE' | 'HORS_SERVICE';
 
 export type Role = 'ADMIN' | 'MANAGER' | 'OPERATOR' | 'USER';
 export type TypeUtilisateur = 'STANDARD' | 'VIP' | 'PMR' | 'ABONNE';
-export type TypeVehicule = 'VOITURE' | 'MOTO' | 'CAMION' | 'ELECTRIQUE';
+export type TypeVehicule = 'MOTO' | 'CITADINE' | 'BERLINE' | 'SUV' | 'PICKUP' | 'UTILITAIRE' | 'CAMION';
 export type TypeAbonnement = 'JOURNALIER' | 'HEBDOMADAIRE' | 'MENSUEL' | 'ANNUEL';
 
 export type StatutReservation = 'PREVUE' | 'TERMINEE' | 'ANNULEE';

@@ -26,11 +26,11 @@ export class Vehicules {
     plaque: '',
     marque: '',
     modele: '',
-    type: 'VOITURE' as TypeVehicule,
+    type: 'CITADINE' as TypeVehicule,
     proprietaireId: 0,
   };
 
-  readonly types: TypeVehicule[] = ['VOITURE', 'MOTO', 'CAMION', 'ELECTRIQUE'];
+  readonly types: TypeVehicule[] = ['MOTO', 'CITADINE', 'BERLINE', 'SUV', 'PICKUP', 'UTILITAIRE', 'CAMION'];
   readonly labelsType = LABELS_TYPE_VEHICULE;
 
   /** Colonnes du tableau (composant partage DataTable). */
@@ -90,7 +90,7 @@ export class Vehicules {
 
   ouvrirCreation(): void {
     this.editionId = null;
-    this.form = { plaque: '', marque: '', modele: '', type: 'VOITURE', proprietaireId: 0 };
+    this.form = { plaque: '', marque: '', modele: '', type: 'CITADINE', proprietaireId: 0 };
     this.formVisible = true;
   }
 

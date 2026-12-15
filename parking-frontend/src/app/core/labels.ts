@@ -19,7 +19,23 @@ export const LABELS_TYPE_PLACE: Record<PlaceType, string> = {
   PMR: 'PMR',
   VIP: 'VIP',
   ABONNE: 'Abonné',
+  ELECTRIQUE: 'Électrique',
 };
+
+/** Noms des zones du parking (contexte Madagascar). */
+export const ZONES: Record<string, string> = {
+  A: 'Standard',
+  B: 'VIP',
+  C: 'Abonnés',
+  D: 'Prioritaire',
+  E: 'Deux-roues',
+};
+
+/** "A" -> "A – Standard". */
+export function labelZone(zone: string): string {
+  const nom = ZONES[zone];
+  return nom ? `${zone} – ${nom}` : zone;
+}
 
 export const LABELS_STATUT_PLACE: Record<PlaceStatut, string> = {
   LIBRE: 'Libre',
@@ -30,9 +46,9 @@ export const LABELS_STATUT_PLACE: Record<PlaceStatut, string> = {
 
 export const LABELS_ROLES: Record<Role, string> = {
   ADMIN: 'Administrateur',
-  MANAGER: 'Manager',
-  OPERATOR: 'Opérateur',
-  USER: 'Utilisateur',
+  MANAGER: 'Gestionnaire',
+  OPERATOR: 'Agent',
+  USER: 'Client',
 };
 
 export const LABELS_TYPE_USER: Record<TypeUtilisateur, string> = {
@@ -43,10 +59,13 @@ export const LABELS_TYPE_USER: Record<TypeUtilisateur, string> = {
 };
 
 export const LABELS_TYPE_VEHICULE: Record<TypeVehicule, string> = {
-  VOITURE: 'Voiture',
   MOTO: 'Moto',
+  CITADINE: 'Citadine',
+  BERLINE: 'Berline',
+  SUV: 'SUV',
+  PICKUP: 'Pick-up',
+  UTILITAIRE: 'Utilitaire',
   CAMION: 'Camion',
-  ELECTRIQUE: 'Électrique',
 };
 
 export const LABELS_TYPE_ABONNEMENT: Record<TypeAbonnement, string> = {
@@ -123,8 +142,9 @@ export function heuresEnMinutes(heures: number): number {
   return Math.round(heures * 60);
 }
 
-export function fmtEuro(montant: number): string {
-  return `${montant.toFixed(2).replace('.', ',')} €`;
+/** Montant en ariary : "120 000 Ar" (entier, jamais de décimale). */
+export function fmtAr(montant: number): string {
+  return `${new Intl.NumberFormat('fr-FR').format(Math.round(montant))} Ar`;
 }
 
 // --- Conversion pour les <input type="datetime-local"> / date ---

@@ -7,7 +7,8 @@ import {
   LABELS_TYPE_PLACE,
   fmtDateTime,
   fmtDuree,
-  fmtEuro,
+  fmtAr,
+  labelZone,
   maintenantIso,
 } from '../../core/labels';
 import { Abonnement, Mouvement, Occupancy, Place, Reservation, Revenue, Utilisateur, Vehicule } from '../../core/models';
@@ -102,5 +103,5 @@ export class Dashboard {
     )`;
   }
 
-  readonly fmt = { fmtDateTime, fmtDuree, fmtEuro, LABELS_TYPE_PLACE, LABELS_TYPE_ABONNEMENT };
+  readonly fmt = { fmtDateTime, fmtDuree, fmtAr, labelZone, LABELS_TYPE_PLACE, LABELS_TYPE_ABONNEMENT };
 }

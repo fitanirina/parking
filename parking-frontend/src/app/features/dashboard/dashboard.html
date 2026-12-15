@@ -31,7 +31,7 @@
     <div class="libelle">Abonnements actifs</div>
   </div>
   <div class="kpi">
-    <div class="valeur">{{ fmt.fmtEuro(revenue?.aujourdhui ?? 0) }}</div>
+    <div class="valeur">{{ fmt.fmtAr(revenue?.aujourdhui ?? 0) }}</div>
     <div class="libelle">Revenu du jour</div>
   </div>
 </div>
@@ -42,7 +42,7 @@
     <h2>Occupation par zone</h2>
     @for (z of occupancy?.parZone ?? []; track z.zone) {
       <div class="barre-ligne">
-        <strong>Zone {{ z.zone }}</strong>
+        <strong>Zone {{ fmt.labelZone(z.zone) }}</strong>
         <div class="barre-fond">
           <div
             class="barre-remplie"
@@ -95,11 +95,11 @@
     <div class="donut-legende">
       <div class="donut-zone">
         <span class="nom">Revenu du jour</span>
-        <span class="nb">{{ fmt.fmtEuro(revenue?.aujourdhui ?? 0) }}</span>
+        <span class="nb">{{ fmt.fmtAr(revenue?.aujourdhui ?? 0) }}</span>
       </div>
       <div class="donut-zone">
         <span class="nom">Revenu total</span>
-        <span class="nb">{{ fmt.fmtEuro(revenue?.total ?? 0) }}</span>
+        <span class="nb">{{ fmt.fmtAr(revenue?.total ?? 0) }}</span>
       </div>
       <div class="donut-zone">
         <span class="nom">Factures émises</span>

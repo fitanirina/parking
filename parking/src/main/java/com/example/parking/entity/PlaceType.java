@@ -5,5 +5,6 @@ public enum PlaceType {
     STANDARD,
     PMR,
     VIP,
-    ABONNE
+    ABONNE,
+    ELECTRIQUE
 }
