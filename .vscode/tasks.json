@@ -14,7 +14,7 @@
       "label": "Backend : Spring Boot",
       "type": "shell",
       "command": "./mvnw spring-boot:run",
-      "windows": { "command": ".\\mvnw.cmd spring-boot:run" },
+      "windows": { "command": ".\\demarrer-backend.bat" },
       "options": { "cwd": "${workspaceFolder}/parking" },
       "isBackground": true,
       "problemMatcher": [],

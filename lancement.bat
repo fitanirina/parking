@@ -14,7 +14,7 @@ if errorlevel 1 (
     echo        Le front fonctionne quand meme en mode simule.
 ) else (
     echo Demarrage du backend Spring Boot sur le port 8081...
-    start "Parking - Backend" /d "%~dp0parking" cmd /k "mvnw.cmd spring-boot:run"
+    start "Parking - Backend" /d "%~dp0parking" cmd /k "demarrer-backend.bat"
 )
 
 rem --- Front Angular (port 4200) ---

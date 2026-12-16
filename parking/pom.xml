@@ -70,6 +70,8 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<configuration>
+					<!-- Classe principale explicite : plus aucune ambiguïté de détection -->
+					<mainClass>com.example.parking.ParkingApplication</mainClass>
 					<excludes>
 						<exclude>
 							<groupId>org.projectlombok</groupId>

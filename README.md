@@ -14,7 +14,7 @@ fuseau horaire `Indian/Antananarivo`, interface en francais.
 ## Démarrer
 
 ```bash
-# 1. API (Java 17+)
+# 1. API (Java 17+) — Windows : double-clic sur parking\demarrer-backend.bat
 cd parking && ./mvnw spring-boot:run        # → http://localhost:8081
 
 # 2. Front (Node 18+)
